@@ -7,14 +7,15 @@
 
 <!-- PWA: instalar como aplicativo no celular -->
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#c0392b">
+<meta name="theme-color" content="#000000">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="SS Express">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -56,7 +57,7 @@
   --radius-lg:14px;
 }
 *{box-sizing:border-box;margin:0;padding:0;}
-body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+body{font-family:var(--f-body);background:var(--bg);color:var(--text);min-height:100vh;}
 .page{display:none;min-height:100vh;flex-direction:column;}
 .page.active{display:flex;}
 /* LOGIN */
@@ -76,10 +77,10 @@ body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min
 .login-box>p{font-size:14px;color:var(--text2);margin-bottom:28px;}
 .field{margin-bottom:16px;}
 .field label{display:block;font-size:12px;font-weight:500;color:var(--text2);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.5px;}
-.field input{width:100%;padding:11px 14px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);color:var(--text);font-size:14px;font-family:'DM Sans',sans-serif;transition:border-color 0.2s;}
+.field input{width:100%;padding:11px 14px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);color:var(--text);font-size:14px;font-family:var(--f-body);transition:border-color 0.2s;}
 .field input:focus{outline:none;border-color:var(--accent);}
 .field input::placeholder{color:var(--text3);}
-.btn-primary{width:100%;padding:12px;background:var(--accent);border:none;border-radius:var(--radius);color:#fff;font-size:15px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;transition:background 0.2s,transform 0.1s;}
+.btn-primary{width:100%;padding:12px;background:var(--accent);border:none;border-radius:var(--radius);color:#fff;font-size:15px;font-weight:500;cursor:pointer;font-family:var(--f-body);transition:background 0.2s,transform 0.1s;}
 .btn-primary:hover{background:var(--accent2);}
 .btn-primary:active{transform:scale(0.98);}
 
@@ -90,10 +91,10 @@ body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min
 .nav-right{display:flex;align-items:center;gap:12px;}
 .nav-user{font-size:13px;color:var(--text2);}
 .nav-user strong{color:var(--text);}
-.btn-logout{padding:7px 14px;background:transparent;border:1px solid var(--border);border-radius:8px;color:var(--text2);font-size:13px;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.2s;}
+.btn-logout{padding:7px 14px;background:transparent;border:1px solid var(--border);border-radius:8px;color:var(--text2);font-size:13px;cursor:pointer;font-family:var(--f-body);transition:all 0.2s;}
 .btn-logout:hover{border-color:var(--border2);color:var(--text);}
 .nav-tabs{display:flex;gap:4px;overflow-x:auto;-webkit-overflow-scrolling:touch;flex-shrink:1;min-width:0;scrollbar-width:none;} .nav-tabs::-webkit-scrollbar{display:none;}
-.nav-tab{padding:6px 12px;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;color:var(--text2);border:none;background:transparent;font-family:'DM Sans',sans-serif;transition:all 0.2s;white-space:nowrap;flex-shrink:0;}
+.nav-tab{padding:6px 12px;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;color:var(--text2);border:none;background:transparent;font-family:var(--f-body);transition:all 0.2s;white-space:nowrap;flex-shrink:0;}
 .nav-tab:hover{background:var(--bg3);color:var(--text);}
 .nav-tab.active{background:var(--accent-soft);color:var(--text);border:1px solid rgba(192,57,43,0.25);}
 /* MAIN */
@@ -112,7 +113,7 @@ body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min
 .table-header{display:flex;align-items:center;justify-content:space-between;padding:13px 17px;border-bottom:1px solid var(--border);flex-wrap:wrap;gap:10px;}
 .table-title{font-size:14px;font-weight:500;}
 .search-row{display:flex;gap:8px;flex-wrap:wrap;}
-.search-row input,.search-row select{padding:7px 11px;font-size:13px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'DM Sans',sans-serif;}
+.search-row input,.search-row select{padding:7px 11px;font-size:13px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:var(--f-body);}
 .search-row input{min-width:180px;}
 .search-row input:focus,.search-row select:focus{outline:none;border-color:var(--accent);}
 .search-row input::placeholder{color:var(--text3);}
@@ -175,15 +176,15 @@ tr:hover td{background:rgba(255,245,245,0.03);}
 /* FORMS */
 .form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;}
 .form-field label{display:block;font-size:11px;text-transform:uppercase;letter-spacing:0.5px;color:var(--text2);margin-bottom:5px;}
-.form-field input,.form-field select{width:100%;padding:9px 12px;font-size:13px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'DM Sans',sans-serif;}
+.form-field input,.form-field select{width:100%;padding:9px 12px;font-size:13px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:var(--f-body);}
 .form-field input:focus,.form-field select:focus{outline:none;border-color:var(--accent);}
 .form-field input::placeholder{color:var(--text3);}
-.btn-sm{padding:5px 12px;font-size:12px;border-radius:6px;border:1px solid var(--border);background:transparent;color:var(--text2);cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.15s;}
+.btn-sm{padding:5px 12px;font-size:12px;border-radius:6px;border:1px solid var(--border);background:transparent;color:var(--text2);cursor:pointer;font-family:var(--f-body);transition:all 0.15s;}
 .btn-sm:hover{border-color:var(--border2);color:var(--text);}
 .btn-sm.danger:hover{border-color:var(--red);color:var(--red);}
-.btn-outline{padding:8px 16px;font-size:13px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--text2);cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.15s;}
+.btn-outline{padding:8px 16px;font-size:13px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--text2);cursor:pointer;font-family:var(--f-body);transition:all 0.15s;}
 .btn-outline:hover{border-color:var(--border2);color:var(--text);}
-.btn-blue{padding:8px 16px;font-size:13px;font-weight:500;border-radius:8px;border:none;background:var(--accent);color:#fff;cursor:pointer;font-family:'DM Sans',sans-serif;transition:background 0.15s;}
+.btn-blue{padding:8px 16px;font-size:13px;font-weight:500;border-radius:8px;border:none;background:var(--accent);color:#fff;cursor:pointer;font-family:var(--f-body);transition:background 0.15s;}
 .btn-blue:hover{background:var(--accent2);}
 .alert-box{padding:10px 14px;border-radius:8px;font-size:13px;margin-bottom:12px;display:none;}
 .alert-box.ok{background:var(--green-bg);color:var(--green);display:block;}
@@ -202,7 +203,7 @@ tr:hover td{background:rgba(255,245,245,0.03);}
 .bulk-bar.visible{display:flex;}
 .bulk-count{font-size:13px;font-weight:500;color:var(--text);}
 .bulk-count span{color:var(--accent);font-size:15px;}
-.bulk-status-sel{padding:7px 11px;font-size:13px;background:var(--bg2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'DM Sans',sans-serif;min-width:180px;}
+.bulk-status-sel{padding:7px 11px;font-size:13px;background:var(--bg2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:var(--f-body);min-width:180px;}
 .bulk-status-sel:focus{outline:none;border-color:var(--accent);}
 /* CHECKBOX */
 input[type=checkbox]{accent-color:var(--accent);width:14px;height:14px;cursor:pointer;}
@@ -215,7 +216,7 @@ th.col-check,td.col-check{width:36px;text-align:center;padding-left:10px;padding
 .status-builtin{font-size:11px;color:var(--text2);background:var(--bg2);padding:2px 8px;border-radius:4px;border:1px solid var(--border);}
 .color-pick{width:28px;height:28px;border:1px solid var(--border);border-radius:6px;cursor:pointer;padding:2px;background:transparent;}
 .add-status-row{display:flex;gap:8px;margin-top:12px;align-items:center;}
-.add-status-row input{flex:1;padding:8px 12px;font-size:13px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'DM Sans',sans-serif;}
+.add-status-row input{flex:1;padding:8px 12px;font-size:13px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:var(--f-body);}
 .add-status-row input::placeholder{color:var(--text3);}
 .add-status-row input:focus{outline:none;border-color:var(--accent);}
 
@@ -224,7 +225,7 @@ th.col-check,td.col-check{width:36px;text-align:center;padding-left:10px;padding
 .bulk-bar.visible{display:flex;}
 .bulk-count{font-size:13px;color:var(--text2);}
 .bulk-count strong{color:var(--text);font-size:15px;}
-.bulk-sel{padding:7px 11px;font-size:13px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'DM Sans',sans-serif;min-width:200px;}
+.bulk-sel{padding:7px 11px;font-size:13px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:var(--f-body);min-width:200px;}
 .bulk-sel:focus{outline:none;border-color:var(--accent);}
 input[type=checkbox]{accent-color:var(--accent);width:14px;height:14px;cursor:pointer;vertical-align:middle;}
 th.chk,td.chk{width:38px;text-align:center;padding-left:10px;padding-right:4px;}
@@ -237,17 +238,17 @@ th.chk,td.chk{width:38px;text-align:center;padding-left:10px;padding-right:4px;}
 .sm-name{font-size:13px;font-weight:500;}
 .sm-built{font-size:10px;color:var(--text2);background:var(--bg2);padding:2px 7px;border-radius:4px;border:1px solid var(--border);}
 .add-st-row{display:flex;gap:8px;margin-top:14px;align-items:center;}
-.add-st-row input[type=text]{flex:1;padding:9px 12px;font-size:13px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'DM Sans',sans-serif;}
+.add-st-row input[type=text]{flex:1;padding:9px 12px;font-size:13px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:var(--f-body);}
 .add-st-row input[type=text]::placeholder{color:var(--text3);}
 .add-st-row input[type=text]:focus{outline:none;border-color:var(--accent);}
-.quick-btn{padding:6px 14px;font-size:12px;border-radius:8px;border:1px solid var(--border);background:var(--bg3);color:var(--text2);cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.15s;}
+.quick-btn{padding:6px 14px;font-size:12px;border-radius:8px;border:1px solid var(--border);background:var(--bg3);color:var(--text2);cursor:pointer;font-family:var(--f-body);transition:all 0.15s;}
 .quick-btn:hover{border-color:var(--accent);color:var(--accent);}
 
 /* ═══ MOTORISTA ═══ */
 #page-driver { background: var(--bg); }
 .driver-header { background: var(--accent); padding: 16px 18px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 10; }
 .driver-header h1 { font-size: 16px; font-weight: 600; color: #fff; }
-.driver-header button { background: rgba(255,255,255,0.2); border: none; color: #fff; padding: 6px 12px; border-radius: 8px; font-size: 13px; cursor: pointer; font-family: 'DM Sans', sans-serif; }
+.driver-header button { background: rgba(255,255,255,0.2); border: none; color: #fff; padding: 6px 12px; border-radius: 8px; font-size: 13px; cursor: pointer; font-family: var(--f-body); }
 .driver-content { padding: 16px; max-width: 600px; margin: 0 auto; }
 .driver-greeting { font-size: 13px; color: var(--text2); margin-bottom: 16px; }
 .driver-greeting strong { color: var(--text); }
@@ -264,9 +265,9 @@ th.chk,td.chk{width:38px;text-align:center;padding-left:10px;padding-right:4px;}
 .cte-card-dest { font-size: 15px; font-weight: 500; margin-bottom: 4px; }
 .cte-card-sub { font-size: 12px; color: var(--text2); margin-bottom: 12px; }
 .cte-card-actions { display: flex; gap: 8px; }
-.btn-camera { flex: 1; padding: 11px; background: var(--accent); border: none; border-radius: 10px; color: #fff; font-size: 14px; font-weight: 500; cursor: pointer; font-family: 'DM Sans', sans-serif; display: flex; align-items: center; justify-content: center; gap: 6px; }
+.btn-camera { flex: 1; padding: 11px; background: var(--accent); border: none; border-radius: 10px; color: #fff; font-size: 14px; font-weight: 500; cursor: pointer; font-family: var(--f-body); display: flex; align-items: center; justify-content: center; gap: 6px; }
 .btn-camera:disabled { background: var(--bg3); color: var(--text2); cursor: default; }
-.btn-confirm { flex: 1; padding: 11px; background: var(--green); border: none; border-radius: 10px; color: #fff; font-size: 14px; font-weight: 500; cursor: pointer; font-family: 'DM Sans', sans-serif; }
+.btn-confirm { flex: 1; padding: 11px; background: var(--green); border: none; border-radius: 10px; color: #fff; font-size: 14px; font-weight: 500; cursor: pointer; font-family: var(--f-body); }
 .btn-confirm:disabled { background: var(--bg3); color: var(--text2); cursor: default; }
 .photo-preview { width: 100%; border-radius: 10px; margin-bottom: 10px; max-height: 180px; object-fit: cover; display: none; border: 1px solid var(--border); }
 .photo-preview.show { display: block; }
@@ -275,7 +276,7 @@ th.chk,td.chk{width:38px;text-align:center;padding-left:10px;padding-right:4px;}
 .driver-empty .big { font-size: 48px; margin-bottom: 12px; }
 .driver-empty p { font-size: 15px; }
 .filter-tabs { display: flex; gap: 8px; margin-bottom: 16px; }
-.filter-tab { padding: 7px 16px; border-radius: 20px; font-size: 13px; border: 1px solid var(--border); background: transparent; color: var(--text2); cursor: pointer; font-family: 'DM Sans', sans-serif; transition: all 0.15s; }
+.filter-tab { padding: 7px 16px; border-radius: 20px; font-size: 13px; border: 1px solid var(--border); background: transparent; color: var(--text2); cursor: pointer; font-family: var(--f-body); transition: all 0.15s; }
 .filter-tab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
 /* mobile input file hidden */
 .hidden-file { display: none; }
@@ -286,7 +287,7 @@ th.chk,td.chk{width:38px;text-align:center;padding-left:10px;padding-right:4px;}
 .route-bar-title { font-size: 13px; font-weight: 600; color: var(--text); display: flex; align-items: center; gap: 6px; }
 .route-bar-title .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); animation: pulse 1.5s infinite; }
 @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.5;transform:scale(1.3)} }
-.btn-route-all { padding: 8px 16px; background: var(--accent); border: none; border-radius: 20px; color: #fff; font-size: 13px; font-weight: 600; cursor: pointer; font-family: 'DM Sans', sans-serif; display: flex; align-items: center; gap: 5px; white-space: nowrap; }
+.btn-route-all { padding: 8px 16px; background: var(--accent); border: none; border-radius: 20px; color: #fff; font-size: 13px; font-weight: 600; cursor: pointer; font-family: var(--f-body); display: flex; align-items: center; gap: 5px; white-space: nowrap; }
 .route-stops { display: flex; align-items: center; gap: 0; overflow-x: auto; padding-bottom: 4px; }
 .route-stop { display: flex; align-items: center; gap: 0; flex-shrink: 0; }
 .route-stop-pin { width: 26px; height: 26px; border-radius: 50%; background: var(--bg3); border: 2px solid var(--border2); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: var(--text2); flex-shrink: 0; }
@@ -297,9 +298,9 @@ th.chk,td.chk{width:38px;text-align:center;padding-left:10px;padding-right:4px;}
 /* Card enhancements */
 .cte-card-order { width: 24px; height: 24px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
 .cte-card-order.done { background: var(--green); }
-.btn-maps { flex: 0 0 auto; padding: 11px 14px; background: #1a73e8; border: none; border-radius: 10px; color: #fff; font-size: 13px; cursor: pointer; font-family: 'DM Sans', sans-serif; display: flex; align-items: center; gap: 4px; white-space: nowrap; }
+.btn-maps { flex: 0 0 auto; padding: 11px 14px; background: #1a73e8; border: none; border-radius: 10px; color: #fff; font-size: 13px; cursor: pointer; font-family: var(--f-body); display: flex; align-items: center; gap: 4px; white-space: nowrap; }
 .btn-maps:hover { background: #1557b0; }
-.btn-waze { flex: 0 0 auto; padding: 11px 14px; background: #33ccff; border: none; border-radius: 10px; color: #000; font-size: 13px; font-weight: 600; cursor: pointer; font-family: 'DM Sans', sans-serif; display: flex; align-items: center; gap: 4px; white-space: nowrap; }
+.btn-waze { flex: 0 0 auto; padding: 11px 14px; background: #33ccff; border: none; border-radius: 10px; color: #000; font-size: 13px; font-weight: 600; cursor: pointer; font-family: var(--f-body); display: flex; align-items: center; gap: 4px; white-space: nowrap; }
 .btn-waze:hover { background: #00aadd; }
 .nav-btns { display: flex; gap: 6px; flex-wrap: wrap; }
 /* Admin sort */
@@ -310,7 +311,7 @@ th.chk,td.chk{width:38px;text-align:center;padding-left:10px;padding-right:4px;}
 .assign-row.dragging { opacity: 0.4; }
 .assign-order-num { width: 24px; height: 24px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
 
-.btn-auto-route { padding: 8px 16px; background: rgba(204,0,0,0.15); border: 1px solid rgba(204,0,0,0.4); border-radius: 8px; color: var(--accent); font-size: 13px; font-weight: 500; cursor: pointer; font-family: 'DM Sans', sans-serif; transition: all 0.2s; }
+.btn-auto-route { padding: 8px 16px; background: rgba(204,0,0,0.15); border: 1px solid rgba(204,0,0,0.4); border-radius: 8px; color: var(--accent); font-size: 13px; font-weight: 500; cursor: pointer; font-family: var(--f-body); transition: all 0.2s; }
 .btn-auto-route:hover { background: rgba(204,0,0,0.25); }
 .addr-tag { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; background: var(--bg3); border: 1px solid var(--border); border-radius: 20px; font-size: 11px; color: var(--text2); }
 .addr-tag.has-addr { border-color: var(--green); color: var(--green); background: var(--green-bg); }
@@ -323,52 +324,241 @@ th.chk,td.chk{width:38px;text-align:center;padding-left:10px;padding-right:4px;}
 .cam-frame-wrap{flex:1;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#000;}
 #camera-video{width:100%;height:100%;object-fit:cover;}
 .cam-guide{position:absolute;border:2px dashed #fff;border-radius:6px;pointer-events:none;box-shadow:0 0 0 9999px rgba(0,0,0,.55);}
-.cam-hint{position:absolute;bottom:18px;left:0;right:0;text-align:center;color:#fff;font-size:13px;font-family:'DM Sans',sans-serif;text-shadow:0 1px 4px rgba(0,0,0,.7);padding:0 20px;}
+.cam-hint{position:absolute;bottom:18px;left:0;right:0;text-align:center;color:#fff;font-size:13px;font-family:var(--f-body);text-shadow:0 1px 4px rgba(0,0,0,.7);padding:0 20px;}
 .cam-controls{background:#000;padding:20px 18px;display:flex;align-items:center;justify-content:space-between;}
 .cam-shutter{width:66px;height:66px;border-radius:50%;background:#fff;border:4px solid #888;cursor:pointer;flex-shrink:0;}
 .cam-shutter:active{background:#ddd;}
+
+/* ═══════════════════════════════════════════════════════════════
+   TEMA SSEXPRESS (mesmo visual do app Financeiro)
+   Barra preta com filete vermelho, menu lateral no computador e abas
+   roláveis no celular, cartões claros. Segue o tema claro/escuro do aparelho.
+   Só muda a aparência: as classes e IDs usados pelo sistema continuam iguais.
+   ═══════════════════════════════════════════════════════════════ */
+:root{
+  --f-display:"Saira Condensed","Arial Narrow",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --bg:#F2F2F3; --bg2:#FFFFFF; --bg3:#F6F6F7; --bg4:#E9E9EC;
+  --border:#DDDDE0; --border2:#C4C5CA;
+  --text:#141416; --text2:#5E6067; --text3:#9A9BA1;
+  --accent:#E30613; --accent2:#C00510; --accent-ink:#C00510; --accent-soft:#FDE6E7;
+  --green:#17845A; --green-bg:#E3F4EC;
+  --amber:#B86E00; --amber-bg:#FFF0D6;
+  --red:#C8102E;   --red-bg:#FDE6E7;
+  --blue:#2F6FB0;  --blue-bg:#E4EEF8;
+  --grey:#6B6C72;  --grey-bg:#EDEDEF;
+  --bar:#000; --bar-ink:#F2F2F2; --side:#121214; --side-ink:#B8B9BE; --side-hover:#1F2023;
+  --radius:10px; --radius-lg:12px;
+  --shadow:0 1px 2px rgba(20,20,22,.05);
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0B0B0C; --bg2:#161618; --bg3:#1D1D20; --bg4:#26262A;
+    --border:#2A2A2E; --border2:#3A3A40;
+    --text:#EDEDEF; --text2:#9C9DA4; --text3:#6A6B72;
+    --accent:#F0141F; --accent2:#C8101A; --accent-ink:#FF5A60; --accent-soft:#3A1012;
+    --green:#3FBE85; --green-bg:#123326;
+    --amber:#F0A83A; --amber-bg:#3A2A12;
+    --red:#FF5A60;   --red-bg:#3A1012;
+    --blue:#6DA8E6;  --blue-bg:#15283C;
+    --grey:#9C9DA4;  --grey-bg:#232327;
+    --side:#0E0E10; --side-ink:#A9AAB0; --side-hover:#1C1C1F;
+    --shadow:none;
+    color-scheme:dark;
+  }
+}
+body{font-family:var(--f-body);font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased;background:var(--bg);color:var(--text);}
+button,input,select,textarea{font-family:inherit;}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+.sval,.ds-val,td,.money{font-variant-numeric:tabular-nums;}
+
+/* ── Telas de login (sempre escuras, como no Financeiro) ── */
+.login-dark{
+  --bg:#000; --bg2:#111113; --bg3:#0A0A0B; --border:#2E2E33; --border2:#3A3A40;
+  --text:#FFFFFF; --text2:#9C9DA4; --text3:#5E5F66; --accent-ink:#FF5A60; --red:#FF6B61;
+  background:#000!important; color:#fff; color-scheme:dark; padding:28px 16px;
+}
+#page-login::before,.login-dark::before{content:"";position:absolute;inset:0;width:auto;height:auto;border-radius:0;top:0;right:0;background:
+  linear-gradient(100deg,transparent 0 58%,rgba(227,6,19,.18) 58% 59%,transparent 59% 62%,rgba(227,6,19,.10) 62% 66%,transparent 66%),
+  radial-gradient(ellipse at 50% 0%,rgba(227,6,19,.22),transparent 60%);pointer-events:none;}
+#page-login::after{display:none;}
+.login-stack{position:relative;z-index:1;width:100%;max-width:400px;display:flex;flex-direction:column;gap:14px;animation:fadeUp .4s ease;}
+.lg-logo{width:100%;max-width:340px;margin:0 auto 4px;display:block;}
+.login-box{width:100%;max-width:none;padding:24px;border-radius:14px;background:#111113;border:1px solid #26262A;border-top:3px solid #E30613;box-shadow:0 20px 60px rgba(0,0,0,.6);animation:none;}
+.login-box h1{font-family:var(--f-display);font-style:italic;font-weight:700;font-size:26px;letter-spacing:.02em;color:#fff;margin-bottom:4px;}
+.login-box>p{font-size:14px;color:#9C9DA4;margin-bottom:18px;}
+.login-dark .field label{text-transform:none;letter-spacing:0;font-size:13px;color:#B8B9BE;}
+.login-dark .field input{background:#0A0A0B;border:1px solid #2E2E33;color:#fff;padding:12px 14px;font-size:16px;border-radius:10px;}
+.login-dark .field input:focus{border-color:#E30613;box-shadow:0 0 0 3px rgba(227,6,19,.25);}
+.btn-primary{background:var(--accent);border-radius:10px;padding:13px;font-size:16px;font-weight:600;letter-spacing:.02em;}
+.btn-primary:hover{background:var(--accent2);}
+.login-foot{text-align:center;color:#6F7077;font-size:12px;letter-spacing:.08em;text-transform:uppercase;}
+.login-error{color:#FF6B61;}
+
+/* ── Barra superior ── */
+.topnav{position:sticky;top:0;z-index:30;height:auto;min-height:59px;padding:8px 18px;gap:14px;background:var(--bar);color:var(--bar-ink);border-top:0;border-bottom:3px solid var(--accent);}
+.nav-logo{display:flex;align-items:center;gap:12px;font-family:var(--f-display);}
+.brand-img{height:36px;width:auto;display:block;}
+.nav-logo small,.driver-header h1 small{font-family:var(--f-display);font-size:15px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--bar-ink);opacity:.75;border-left:1px solid #3A3A3E;padding-left:12px;}
+.nav-right{margin-left:auto;}
+.nav-user{color:#B8B9BE;}
+.nav-user strong{color:#fff;}
+.btn-logout{background:none;border:1px solid #3A3A3E;color:var(--bar-ink);border-radius:6px;padding:5px 12px;}
+.btn-logout:hover{border-color:var(--accent);color:#fff;}
+
+/* ── Menu lateral (computador) / abas (celular) ── */
+#page-admin .shell{display:flex;flex:1;min-height:0;align-items:stretch;}
+aside.side{display:flex;flex-direction:column;gap:2px;width:220px;flex:none;overflow:visible;background:var(--side);border-right:1px solid #000;padding:14px 10px;position:sticky;top:59px;height:calc(100vh - 59px);}
+aside.side .nav-tab{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:9px 12px;border-radius:8px;border:0;border-left:3px solid transparent;color:var(--side-ink);font-size:14px;font-weight:500;background:transparent;}
+aside.side .nav-tab svg{width:18px;height:18px;flex:none;}
+aside.side .nav-tab:hover{background:var(--side-hover);color:#fff;}
+aside.side .nav-tab.active{background:var(--side-hover);color:#fff;border:0;border-left:3px solid var(--accent);}
+aside.side .nav-tab.active svg{color:var(--accent);}
+#page-admin .main{margin:0;flex:1;min-width:0;max-width:1320px;padding:22px 24px 80px;}
+@media (max-width:900px){
+  #page-admin .shell{flex-direction:column;}
+  aside.side{flex-direction:row;width:auto;height:auto;top:59px;z-index:25;overflow-x:auto;padding:6px 10px;gap:4px;border-right:0;border-bottom:1px solid #000;scrollbar-width:none;}
+  aside.side::-webkit-scrollbar{display:none;}
+  aside.side .nav-tab{width:auto;white-space:nowrap;flex-shrink:0;padding:7px 11px;border-left:0;border-bottom:2px solid transparent;border-radius:6px 6px 0 0;}
+  aside.side .nav-tab.active{border-left:0;border-bottom:2px solid var(--accent);}
+  aside.side .nav-tab svg{display:none;}
+  #page-admin .main{padding:16px 14px 80px;}
+}
+@media (max-width:520px){
+  .brand-img{height:28px;}
+  .nav-logo small{display:none;}
+  .topnav{padding:8px 12px;}
+  .nav-user{display:none;}
+}
+
+/* ── Conteúdo ── */
+.main{padding:22px 24px 80px;}
+.page-header{align-items:flex-end;margin-bottom:18px;}
+.page-header h2{font-family:var(--f-display);font-size:28px;font-style:italic;font-weight:700;letter-spacing:.02em;line-height:1.1;}
+.page-header p{color:var(--text2);}
+
+/* Cartões de números */
+.stats-grid{grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-bottom:18px;}
+.stat-card{position:relative;overflow:hidden;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px 14px 20px;box-shadow:var(--shadow);}
+.stat-card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--border2);}
+.stat-card:has(.sval.blue)::before{background:var(--blue);}
+.stat-card:has(.sval.green)::before{background:var(--green);}
+.stat-card:has(.sval.amber)::before{background:var(--amber);}
+.stat-card:has(.sval.red)::before{background:var(--accent);}
+.slabel{font-size:13px;text-transform:none;letter-spacing:0;font-weight:500;color:var(--text2);margin-bottom:4px;}
+.sval{font-family:var(--f-display);font-size:32px;font-weight:600;line-height:1.1;}
+.sval.blue{color:var(--blue);}.sval.green{color:var(--green);}.sval.amber{color:var(--amber);}.sval.red{color:var(--red);}
+
+/* Tabelas */
+.table-card,.info-box,.add-panel{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);}
+.table-card{overflow-x:auto;}
+.table-header{padding:12px 16px;}
+.table-title{font-family:var(--f-display);font-size:19px;font-weight:600;letter-spacing:.01em;}
+th{background:var(--bg3);font-size:12px;font-weight:600;letter-spacing:.04em;color:var(--text2);padding:10px 14px;}
+td{padding:11px 14px;}
+tr:hover td{background:var(--bg3);}
+.empty-row td{color:var(--text2);}
+.add-panel h3,.info-box h4,.modal-head h3{font-family:var(--f-display);font-size:19px;font-weight:600;letter-spacing:.01em;}
+
+/* Campos */
+.search-row input,.search-row select,.form-field input,.form-field select,.bulk-sel,.bulk-status-sel,.add-st-row input[type=text],.add-status-row input{background:var(--bg2);border:1px solid var(--border);border-radius:8px;color:var(--text);padding:8px 11px;font-size:14px;}
+.search-row input:focus,.search-row select:focus,.form-field input:focus,.form-field select:focus,.bulk-sel:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft);}
+.search-row select option,.form-field select option{background:var(--bg2);color:var(--text);}
+.form-field label,.field label,.upload-label,.detail-item .di-label,.section-sep{text-transform:none;letter-spacing:0;font-size:13px;font-weight:500;}
+.field input{background:var(--bg2);}
+
+/* Botões */
+.btn-blue{background:var(--accent);color:#fff;font-weight:600;border-radius:8px;padding:8px 14px;font-size:14px;}
+.btn-blue:hover{background:var(--accent2);}
+.btn-outline{background:var(--bg2);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:8px 14px;font-size:14px;font-weight:500;}
+.btn-outline:hover{border-color:var(--text2);color:var(--text);}
+.btn-sm{background:var(--bg2);border:1px solid var(--border);color:var(--text);font-size:13px;padding:4px 10px;font-weight:500;}
+.btn-sm:hover{border-color:var(--text2);color:var(--text);}
+.btn-sm.danger{color:var(--red);}
+.btn-sm.danger:hover{border-color:var(--red);}
+.quick-btn{background:var(--bg2);color:var(--text);}
+.btn-auto-route{background:var(--accent-soft);border-color:transparent;color:var(--accent-ink);}
+
+/* Selos de status */
+.badge{font-size:12px;font-weight:600;padding:2px 10px;}
+.badge-manifestado{background:var(--blue-bg);color:var(--blue);}.badge-manifestado::before{background:var(--blue);}
+.badge-transito{background:var(--amber-bg);color:var(--amber);}.badge-transito::before{background:var(--amber);}
+.badge-entregue{background:var(--green-bg);color:var(--green);}.badge-entregue::before{background:var(--green);}
+.badge-pendente{background:var(--red-bg);color:var(--red);}.badge-pendente::before{background:var(--red);}
+.badge-cancelado{background:var(--grey-bg);color:var(--grey);}.badge-cancelado::before{background:var(--grey);}
+
+/* Importação */
+.upload-zone{background:var(--bg2);border:2px dashed var(--border2);border-radius:var(--radius);}
+.upload-icon{background:var(--accent-soft);}
+.upload-title{font-family:var(--f-display);font-size:19px;font-weight:600;}
+.upload-log{background:var(--bg2);border-radius:8px;}
+.log-row{padding:7px 8px;}
+
+/* Janelas */
+.modal-overlay{background:rgba(0,0,0,.55);backdrop-filter:blur(2px);}
+.modal{background:var(--bg2);border-radius:14px;border-top:3px solid var(--accent);box-shadow:0 24px 64px rgba(0,0,0,.35);}
+.modal-head{background:var(--bg2);}
+.modal-close{background:var(--bg3);}
+.tl-dot.active{box-shadow:0 0 0 3px var(--amber-bg);}
+
+/* ── App do motorista ── */
+.driver-header{background:var(--bar);border-bottom:3px solid var(--accent);padding:10px 14px;}
+.driver-header h1{display:flex;align-items:center;gap:10px;}
+.driver-header .brand-img{height:30px;}
+.driver-header button{background:none;border:1px solid #3A3A3E;color:#F2F2F2;border-radius:6px;}
+.driver-stat{background:var(--bg2);border-radius:var(--radius);box-shadow:var(--shadow);}
+.driver-stat .ds-val{font-family:var(--f-display);font-size:28px;}
+.cte-card{background:var(--bg2);border-radius:var(--radius);box-shadow:var(--shadow);}
+.cte-card-num{color:var(--accent-ink);}
+.cte-card-dest{font-weight:600;}
+.filter-tab{background:var(--bg2);color:var(--text);}
+.route-bar{background:var(--bg2);border:1px solid var(--border);border-left:4px solid var(--accent);border-radius:var(--radius);}
+.route-stop-pin.next{background:var(--accent-soft);}
+.addr-tag{background:var(--bg3);}
+@media (max-width:640px){
+  .search-row{width:100%;}
+  .search-row input[type=text]{flex:1 1 100%;min-width:0;}
+}
 </style>
 </head>
 <body>
-<div id="boot-loading" style="position:fixed;inset:0;background:#1a1917;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9999;gap:14px;">
-  <div style="width:38px;height:38px;border:3px solid #3a3835;border-top-color:#cc0000;border-radius:50%;animation:spin 0.8s linear infinite;"></div>
-  <div style="color:#a09896;font-family:'DM Sans',sans-serif;font-size:13px;" id="boot-loading-text">Carregando dados...</div>
+<div id="boot-loading" style="position:fixed;inset:0;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9999;gap:18px;">
+  <img src="financeiro/logo-emblema.svg" alt="" style="width:120px;height:auto;">
+  <div style="width:34px;height:34px;border:3px solid #26262a;border-top-color:#E30613;border-radius:50%;animation:spin 0.8s linear infinite;"></div>
+  <div style="color:#9c9da4;font-family:var(--f-body);font-size:13px;letter-spacing:.04em;" id="boot-loading-text">Carregando dados...</div>
 </div>
 <style>@keyframes spin{to{transform:rotate(360deg);}}</style>
-<div id="cloud-sync-banner" style="display:none;position:fixed;bottom:16px;left:16px;right:16px;max-width:480px;margin:0 auto;background:var(--red,#cc0000);color:#fff;padding:12px 16px;border-radius:10px;font-size:13px;font-family:'DM Sans',sans-serif;z-index:99999;box-shadow:0 6px 18px rgba(0,0,0,.35);line-height:1.4;"></div>
+<div id="cloud-sync-banner" style="display:none;position:fixed;bottom:16px;left:16px;right:16px;max-width:480px;margin:0 auto;background:var(--red,#cc0000);color:#fff;padding:12px 16px;border-radius:10px;font-size:13px;font-family:var(--f-body);z-index:99999;box-shadow:0 6px 18px rgba(0,0,0,.35);line-height:1.4;"></div>
 
 <!-- LOGIN -->
-<div id="page-login" class="page active">
+<div id="page-login" class="page active login-dark">
+  <div class="login-stack">
+  <img class="lg-logo" src="financeiro/logo-completa.svg" alt="SSEXPRESS Transportes — Juntos vamos mais longe">
   <div class="login-box">
-    <div class="login-logo">
-      <div class="logo-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M5 17H3a2 2 0 01-2-2V5a2 2 0 012-2h11a2 2 0 012 2v3"/><rect x="9" y="11" width="14" height="10" rx="2"/><circle cx="12" cy="20" r="1"/><circle cx="20" cy="20" r="1"/></svg></div>
-      <span>SS Express — Rastreio</span>
-    </div>
-    <h1>Bem-vindo de volta</h1>
-    <p>Acesse o portal de rastreamento das suas cargas</p>
+    <h1>Rastreio de cargas</h1>
+    <p>Entre para acompanhar suas entregas</p>
     <div class="field"><label>Usuário</label><input type="text" id="login-user" placeholder="seu.usuario" /></div>
     <div class="field"><label>Senha</label><input type="password" id="login-pass" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()" /></div>
     <button class="btn-primary" onclick="doLogin()">Entrar</button>
     <div class="login-error" id="login-error">Usuário ou senha incorretos.</div>
     <div style="text-align:center;margin-top:14px;display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap;">
-      <button onclick="openForgot()" style="background:none;border:none;color:var(--text2);font-size:13px;cursor:pointer;font-family:'DM Sans',sans-serif;text-decoration:underline;text-underline-offset:3px;">Esqueceu sua senha?</button>
+      <button onclick="openForgot()" style="background:none;border:none;color:var(--text2);font-size:13px;cursor:pointer;font-family:var(--f-body);text-decoration:underline;text-underline-offset:3px;">Esqueceu sua senha?</button>
       <span style="color:var(--border2);font-size:13px;">|</span>
-      <button onclick="showDriverLogin()" style="background:none;border:none;color:var(--accent);font-size:13px;cursor:pointer;font-family:'DM Sans',sans-serif;font-weight:500;">🚛 Acesso Motorista</button>
+      <button onclick="showDriverLogin()" style="background:none;border:none;color:var(--accent-ink);font-size:13px;cursor:pointer;font-family:var(--f-body);font-weight:600;">🚛 Acesso Motorista</button>
     </div>
+  </div>
+  <div class="login-foot">SSEXPRESS Transportes</div>
   </div>
 </div>
 
 <!-- DRIVER LOGIN PAGE -->
-<div id="page-driver-login" class="page" style="align-items:center;justify-content:center;background:var(--bg);position:relative;overflow:hidden;">
-  <div style="position:absolute;width:500px;height:500px;border-radius:50%;background:radial-gradient(circle,rgba(204,0,0,0.15) 0%,transparent 70%);top:-180px;right:-180px;pointer-events:none;"></div>
-  <div style="background:var(--bg2);border:1px solid var(--border);border-radius:20px;padding:36px 28px;width:92%;max-width:380px;position:relative;z-index:1;animation:fadeUp 0.4s ease;">
-    <div style="display:flex;align-items:center;gap:12px;margin-bottom:28px;">
-      <div style="width:48px;height:48px;background:var(--accent);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0;">🚛</div>
-      <div>
-        <div style="font-size:18px;font-weight:600;">SS Express</div>
-        <div style="font-size:13px;color:var(--text2);">Portal do Motorista</div>
-      </div>
-    </div>
+<div id="page-driver-login" class="page login-dark" style="align-items:center;justify-content:center;position:relative;overflow:hidden;">
+  <div class="login-stack">
+  <img class="lg-logo" src="financeiro/logo-completa.svg" alt="SSEXPRESS Transportes — Juntos vamos mais longe">
+  <div class="login-box">
+    <h1>Portal do Motorista</h1>
+    <p>Entre para ver suas entregas de hoje</p>
     <div class="field">
       <label>Usuário</label>
       <input type="text" id="drv-login-user" placeholder="seu.usuario" autocomplete="username" style="font-size:16px;" />
@@ -377,11 +567,12 @@ th.chk,td.chk{width:38px;text-align:center;padding-left:10px;padding-right:4px;}
       <label>Senha</label>
       <input type="password" id="drv-login-pass" placeholder="••••••••" autocomplete="current-password" style="font-size:16px;" onkeydown="if(event.key==='Enter')doDriverLogin()" />
     </div>
-    <button onclick="doDriverLogin()" style="width:100%;padding:14px;background:var(--accent);border:none;border-radius:12px;color:#fff;font-size:16px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;margin-top:4px;">Entrar</button>
+    <button class="btn-primary" onclick="doDriverLogin()" style="margin-top:4px;">Entrar</button>
     <div id="drv-login-error" style="display:none;color:var(--red);font-size:13px;margin-top:10px;text-align:center;">Usuário ou senha incorretos.</div>
     <div style="text-align:center;margin-top:16px;">
-      <button onclick="showPage('page-login')" style="background:none;border:none;color:var(--text2);font-size:13px;cursor:pointer;font-family:'DM Sans',sans-serif;">← Voltar ao login principal</button>
+      <button onclick="showPage('page-login')" style="background:none;border:none;color:var(--text2);font-size:13px;cursor:pointer;font-family:var(--f-body);text-decoration:underline;text-underline-offset:3px;">← Voltar ao login principal</button>
     </div>
+  </div>
   </div>
 </div>
 
@@ -389,8 +580,8 @@ th.chk,td.chk{width:38px;text-align:center;padding-left:10px;padding-right:4px;}
 <div id="page-client" class="page">
   <nav class="topnav">
     <div class="nav-logo">
-      <div class="logo-icon logo-sm"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M5 17H3a2 2 0 01-2-2V5a2 2 0 012-2h11a2 2 0 012 2v3"/><rect x="9" y="11" width="14" height="10" rx="2"/><circle cx="12" cy="20" r="1"/><circle cx="20" cy="20" r="1"/></svg></div>
-      <span>SS Express — Rastreio</span>
+      <img class="brand-img" src="financeiro/logo-nome.svg" alt="SSEXPRESS Transportes" width="171" height="36">
+      <small>Rastreio</small>
     </div>
     <div class="nav-right">
       <span class="nav-user">Olá, <strong id="client-name-nav">—</strong></span>
@@ -415,9 +606,9 @@ th.chk,td.chk{width:38px;text-align:center;padding-left:10px;padding-right:4px;}
             <option>Manifestado</option><option>Em trânsito</option>
             <option>Entregue</option><option>Pendente</option><option>Cancelado</option>
           </select>
-          <input type="date" id="c-data-ini" onchange="filtrarCliente()" title="Data inicial (emissão)" style="background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:7px 10px;font-size:13px;color:var(--text);font-family:'DM Sans',sans-serif;" />
+          <input type="date" id="c-data-ini" onchange="filtrarCliente()" title="Data inicial (emissão)" style="background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:7px 10px;font-size:13px;color:var(--text);font-family:var(--f-body);" />
           <span style="color:var(--text2);font-size:13px;align-self:center;">até</span>
-          <input type="date" id="c-data-fim" onchange="filtrarCliente()" title="Data final (emissão)" style="background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:7px 10px;font-size:13px;color:var(--text);font-family:'DM Sans',sans-serif;" />
+          <input type="date" id="c-data-fim" onchange="filtrarCliente()" title="Data final (emissão)" style="background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:7px 10px;font-size:13px;color:var(--text);font-family:var(--f-body);" />
           <button class="btn-sm" onclick="limparFiltroData()" title="Limpar datas">✕ datas</button>
           <button class="btn-blue" onclick="baixarExcelCliente()">📊 Baixar Excel</button>
         </div>
@@ -432,21 +623,24 @@ th.chk,td.chk{width:38px;text-align:center;padding-left:10px;padding-right:4px;}
 <div id="page-admin" class="page">
   <nav class="topnav">
     <div class="nav-logo">
-      <div class="logo-icon logo-sm"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M5 17H3a2 2 0 01-2-2V5a2 2 0 012-2h11a2 2 0 012 2v3"/><rect x="9" y="11" width="14" height="10" rx="2"/><circle cx="12" cy="20" r="1"/><circle cx="20" cy="20" r="1"/></svg></div>
-      <span>SS Express — Rastreio</span>
+      <img class="brand-img" src="financeiro/logo-nome.svg" alt="SSEXPRESS Transportes" width="171" height="36">
+      <small>Rastreio</small>
     </div>
-    <div class="nav-tabs">
-      <button class="nav-tab active" onclick="adminTab('dashboard',this)">Dashboard</button>
-      <button class="nav-tab" onclick="adminTab('xml',this)">XML</button>
-      <button class="nav-tab" onclick="adminTab('clientes',this)">Clientes</button>
-      <button class="nav-tab" onclick="adminTab('ctes',this)">CTes</button>
-      <button class="nav-tab" onclick="adminTab('status',this)">Status</button>
-      <button class="nav-tab" onclick="adminTab('financeiro',this)">💰 Financeiro</button>
-      <button class="nav-tab" onclick="adminTab('motoristas',this)">Motoristas</button>
-      <button class="nav-tab" onclick="adminTab('conta',this)">⚙ Conta</button>
+    <div class="nav-right">
+      <button class="btn-logout" onclick="doLogout()">Sair</button>
     </div>
-    <button class="btn-logout" onclick="doLogout()">Sair</button>
   </nav>
+  <div class="shell">
+  <aside class="side nav-tabs" aria-label="Menu">
+    <button class="nav-tab active" onclick="adminTab('dashboard',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>Dashboard</button>
+    <button class="nav-tab" onclick="adminTab('xml',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><polyline points="9 15 12 12 15 15"/></svg>Importar XML</button>
+    <button class="nav-tab" onclick="adminTab('clientes',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>Clientes</button>
+    <button class="nav-tab" onclick="adminTab('ctes',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>CT-es</button>
+    <button class="nav-tab" onclick="adminTab('status',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>Status</button>
+    <button class="nav-tab" onclick="adminTab('financeiro',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>Financeiro</button>
+    <button class="nav-tab" onclick="adminTab('motoristas',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0112 0v1"/></svg>Motoristas</button>
+    <button class="nav-tab" onclick="adminTab('conta',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 1v3M12 20v3M4.22 4.22l2.12 2.12M17.66 17.66l2.12 2.12M1 12h3M20 12h3M4.22 19.78l2.12-2.12M17.66 6.34l2.12-2.12"/></svg>Conta</button>
+  </aside>
   <div class="main">
 
     <!-- DASHBOARD -->
@@ -477,7 +671,7 @@ th.chk,td.chk{width:38px;text-align:center;padding-left:10px;padding-right:4px;}
         <div>
           <div class="upload-label">XML de CTe / CTeOS</div>
           <div class="upload-zone" id="zone-cte" ondragover="onDrag(event,'zone-cte')" ondragleave="offDrag('zone-cte')" ondrop="onDrop(event,'cte')">
-            <input type="file" accept=".xml,.zip" multiple onchange="handleFiles(this.files,'cte')" />
+            <input type="file" accept=".xml,.zip,application/zip,application/x-zip-compressed,text/xml,application/xml" multiple onchange="handleFiles(this.files,'cte',this)" />
             <div class="upload-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><polyline points="9 15 12 12 15 15"/></svg></div>
             <div class="upload-title">CTe / CTeOS</div>
             <div class="upload-sub">Arraste arquivos XML ou ZIP<br>Suporta múltiplos arquivos e pastas zipadas</div>
@@ -487,7 +681,7 @@ th.chk,td.chk{width:38px;text-align:center;padding-left:10px;padding-right:4px;}
         <div>
           <div class="upload-label">XML de Evento SEFAZ</div>
           <div class="upload-zone" id="zone-evt" ondragover="onDrag(event,'zone-evt')" ondragleave="offDrag('zone-evt')" ondrop="onDrop(event,'evento')">
-            <input type="file" accept=".xml,.zip" multiple onchange="handleFiles(this.files,'evento')" />
+            <input type="file" accept=".xml,.zip,application/zip,application/x-zip-compressed,text/xml,application/xml" multiple onchange="handleFiles(this.files,'evento',this)" />
             <div class="upload-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
             <div class="upload-title">Eventos SEFAZ</div>
             <div class="upload-sub">Cancelamento, entrega, MDF-e<br>Aceita XML ou ZIP — atualiza status automaticamente</div>
@@ -587,11 +781,11 @@ th.chk,td.chk{width:38px;text-align:center;padding-left:10px;padding-right:4px;}
         <div style="padding:14px 16px;display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;">
           <div>
             <label style="font-size:11px;color:var(--text2);display:block;margin-bottom:4px;">De</label>
-            <input type="date" id="fin-data-de" onchange="renderFinanceiro()" style="padding:7px 11px;font-size:13px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'DM Sans',sans-serif;" />
+            <input type="date" id="fin-data-de" onchange="renderFinanceiro()" style="padding:7px 11px;font-size:13px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:var(--f-body);" />
           </div>
           <div>
             <label style="font-size:11px;color:var(--text2);display:block;margin-bottom:4px;">Até</label>
-            <input type="date" id="fin-data-ate" onchange="renderFinanceiro()" style="padding:7px 11px;font-size:13px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'DM Sans',sans-serif;" />
+            <input type="date" id="fin-data-ate" onchange="renderFinanceiro()" style="padding:7px 11px;font-size:13px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:var(--f-body);" />
           </div>
           <button class="btn-outline" onclick="document.getElementById('fin-data-de').value='';document.getElementById('fin-data-ate').value='';renderFinanceiro();" style="padding:7px 14px;font-size:13px;">Limpar período</button>
         </div>
@@ -601,8 +795,8 @@ th.chk,td.chk{width:38px;text-align:center;padding-left:10px;padding-right:4px;}
         <div class="table-header">
           <span class="table-title">Comparativo: mesmo dia em cada mês</span>
           <div class="search-row">
-            <input type="number" id="fin-dia-comp-de" min="1" max="31" placeholder="Do dia (ex: 1)" oninput="renderComparativoDia()" style="width:130px;padding:7px 11px;font-size:13px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'DM Sans',sans-serif;" />
-            <input type="number" id="fin-dia-comp-ate" min="1" max="31" placeholder="Até o dia (ex: 7)" oninput="renderComparativoDia()" style="width:130px;padding:7px 11px;font-size:13px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'DM Sans',sans-serif;" />
+            <input type="number" id="fin-dia-comp-de" min="1" max="31" placeholder="Do dia (ex: 1)" oninput="renderComparativoDia()" style="width:130px;padding:7px 11px;font-size:13px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:var(--f-body);" />
+            <input type="number" id="fin-dia-comp-ate" min="1" max="31" placeholder="Até o dia (ex: 7)" oninput="renderComparativoDia()" style="width:130px;padding:7px 11px;font-size:13px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:var(--f-body);" />
           </div>
         </div>
         <div style="overflow-x:auto;">
@@ -691,19 +885,19 @@ th.chk,td.chk{width:38px;text-align:center;padding-left:10px;padding-right:4px;}
           <div class="form-row" style="margin-bottom:12px;">
             <div class="form-field">
               <label>Selecionar motorista</label>
-              <select id="assign-driver-sel" style="width:100%;padding:9px 12px;font-size:13px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'DM Sans',sans-serif;">
+              <select id="assign-driver-sel" style="width:100%;padding:9px 12px;font-size:13px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:var(--f-body);">
                 <option value="">Selecione o motorista...</option>
               </select>
             </div>
             <div class="form-field">
               <label>Filtrar CTes por cliente</label>
-              <select id="assign-client-filter" onchange="renderAssignList()" style="width:100%;padding:9px 12px;font-size:13px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'DM Sans',sans-serif;">
+              <select id="assign-client-filter" onchange="renderAssignList()" style="width:100%;padding:9px 12px;font-size:13px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:var(--f-body);">
                 <option value="">Todos os clientes</option>
               </select>
             </div>
             <div class="form-field">
               <label>Data/hora de saída para entrega</label>
-              <input type="datetime-local" id="assign-data-saida" style="width:100%;padding:9px 12px;font-size:13px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'DM Sans',sans-serif;" />
+              <input type="datetime-local" id="assign-data-saida" style="width:100%;padding:9px 12px;font-size:13px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:var(--f-body);" />
             </div>
           </div>
           <p style="font-size:11px;color:var(--text2);margin-top:-6px;margin-bottom:10px;">Deixe em branco pra usar o momento atual automaticamente.</p>
@@ -718,7 +912,7 @@ th.chk,td.chk{width:38px;text-align:center;padding-left:10px;padding-right:4px;}
         <div class="table-header">
           <span class="table-title">🗺 Roteiro do dia</span>
           <div class="search-row">
-            <select id="route-driver-sel" onchange="renderRouteOrder()" style="padding:7px 11px;font-size:13px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'DM Sans',sans-serif;">
+            <select id="route-driver-sel" onchange="renderRouteOrder()" style="padding:7px 11px;font-size:13px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:var(--f-body);">
               <option value="">Selecione o motorista...</option>
             </select>
             <button class="btn-outline" onclick="exportarRotaSpoke()" style="padding:7px 14px;font-size:13px;">📤 Exportar CSV pro Spoke</button>
@@ -749,23 +943,23 @@ th.chk,td.chk{width:38px;text-align:center;padding-left:10px;padding-right:4px;}
               <div class="alert-box" id="profile-alert"></div>
               <div class="form-field" style="margin-bottom:12px;">
                 <label>Nome completo</label>
-                <input type="text" id="admin-nome" placeholder="Seu nome" style="width:100%;padding:9px 12px;font-size:13px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'DM Sans',sans-serif;margin-top:4px;" />
+                <input type="text" id="admin-nome" placeholder="Seu nome" style="width:100%;padding:9px 12px;font-size:13px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:var(--f-body);margin-top:4px;" />
               </div>
               <div class="form-field" style="margin-bottom:12px;">
                 <label>E-mail</label>
-                <input type="email" id="admin-email" placeholder="seu@email.com.br" style="width:100%;padding:9px 12px;font-size:13px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'DM Sans',sans-serif;margin-top:4px;" />
+                <input type="email" id="admin-email" placeholder="seu@email.com.br" style="width:100%;padding:9px 12px;font-size:13px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:var(--f-body);margin-top:4px;" />
               </div>
               <div class="form-field" style="margin-bottom:12px;">
                 <label>Telefone / WhatsApp</label>
-                <input type="text" id="admin-tel" placeholder="(11) 99999-9999" style="width:100%;padding:9px 12px;font-size:13px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'DM Sans',sans-serif;margin-top:4px;" />
+                <input type="text" id="admin-tel" placeholder="(11) 99999-9999" style="width:100%;padding:9px 12px;font-size:13px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:var(--f-body);margin-top:4px;" />
               </div>
               <div class="form-field" style="margin-bottom:12px;">
                 <label>Empresa / Transportadora</label>
-                <input type="text" id="admin-empresa" placeholder="SS Express Transportes" style="width:100%;padding:9px 12px;font-size:13px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'DM Sans',sans-serif;margin-top:4px;" />
+                <input type="text" id="admin-empresa" placeholder="SS Express Transportes" style="width:100%;padding:9px 12px;font-size:13px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:var(--f-body);margin-top:4px;" />
               </div>
               <div class="form-field" style="margin-bottom:16px;">
                 <label>CNPJ da empresa</label>
-                <input type="text" id="admin-cnpj" placeholder="00.000.000/0001-00" style="width:100%;padding:9px 12px;font-size:13px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'DM Sans',sans-serif;margin-top:4px;" />
+                <input type="text" id="admin-cnpj" placeholder="00.000.000/0001-00" style="width:100%;padding:9px 12px;font-size:13px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:var(--f-body);margin-top:4px;" />
               </div>
               <button class="btn-blue" onclick="saveAdminProfile()" style="width:100%;">Salvar dados</button>
             </div>
@@ -778,15 +972,15 @@ th.chk,td.chk{width:38px;text-align:center;padding-left:10px;padding-right:4px;}
               <div class="alert-box" id="pw-alert"></div>
               <div class="form-field" style="margin-bottom:12px;">
                 <label>Senha atual</label>
-                <input type="password" id="pw-current" placeholder="••••••••" style="width:100%;padding:9px 12px;font-size:13px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'DM Sans',sans-serif;margin-top:4px;" />
+                <input type="password" id="pw-current" placeholder="••••••••" style="width:100%;padding:9px 12px;font-size:13px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:var(--f-body);margin-top:4px;" />
               </div>
               <div class="form-field" style="margin-bottom:12px;">
                 <label>Nova senha</label>
-                <input type="password" id="pw-new" placeholder="mínimo 4 caracteres" style="width:100%;padding:9px 12px;font-size:13px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'DM Sans',sans-serif;margin-top:4px;" />
+                <input type="password" id="pw-new" placeholder="mínimo 4 caracteres" style="width:100%;padding:9px 12px;font-size:13px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:var(--f-body);margin-top:4px;" />
               </div>
               <div class="form-field" style="margin-bottom:16px;">
                 <label>Confirmar nova senha</label>
-                <input type="password" id="pw-confirm" placeholder="repita a nova senha" style="width:100%;padding:9px 12px;font-size:13px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'DM Sans',sans-serif;margin-top:4px;" />
+                <input type="password" id="pw-confirm" placeholder="repita a nova senha" style="width:100%;padding:9px 12px;font-size:13px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:var(--f-body);margin-top:4px;" />
               </div>
               <button class="btn-blue" onclick="changeAdminPassword()" style="width:100%;">Salvar nova senha</button>
             </div>
@@ -811,7 +1005,7 @@ th.chk,td.chk{width:38px;text-align:center;padding-left:10px;padding-right:4px;}
               </div>
               <div class="form-field" style="margin-bottom:12px;">
                 <label>Nova senha para o cliente</label>
-                <input type="text" id="reset-newpass" placeholder="mínimo 4 caracteres" style="width:100%;padding:9px 12px;font-size:13px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'DM Sans',sans-serif;margin-top:4px;" />
+                <input type="text" id="reset-newpass" placeholder="mínimo 4 caracteres" style="width:100%;padding:9px 12px;font-size:13px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:var(--f-body);margin-top:4px;" />
               </div>
               <button class="btn-blue" onclick="resetClientPassword()" style="width:100%;">Redefinir senha</button>
             </div>
@@ -842,11 +1036,11 @@ th.chk,td.chk{width:38px;text-align:center;padding-left:10px;padding-right:4px;}
               <div style="display:flex;gap:10px;margin-bottom:12px;">
                 <div style="flex:1;">
                   <label style="font-size:11px;color:var(--text2);display:block;margin-bottom:4px;">De (opcional)</label>
-                  <input type="date" id="cleanup-data-de" style="width:100%;box-sizing:border-box;padding:7px 11px;font-size:13px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'DM Sans',sans-serif;" />
+                  <input type="date" id="cleanup-data-de" style="width:100%;box-sizing:border-box;padding:7px 11px;font-size:13px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:var(--f-body);" />
                 </div>
                 <div style="flex:1;">
                   <label style="font-size:11px;color:var(--text2);display:block;margin-bottom:4px;">Até (opcional)</label>
-                  <input type="date" id="cleanup-data-ate" style="width:100%;box-sizing:border-box;padding:7px 11px;font-size:13px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'DM Sans',sans-serif;" />
+                  <input type="date" id="cleanup-data-ate" style="width:100%;box-sizing:border-box;padding:7px 11px;font-size:13px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:var(--f-body);" />
                 </div>
               </div>
               <p style="font-size:11px;color:var(--text2);margin-bottom:10px;">Deixe os dois em branco pra baixar e liberar todos os comprovantes, de qualquer data.</p>
@@ -860,6 +1054,7 @@ th.chk,td.chk{width:38px;text-align:center;padding-left:10px;padding-right:4px;}
     </div>
 
   </div>
+  </div><!-- /shell -->
 </div>
 
 <!-- FORGOT PASSWORD MODAL -->
@@ -874,7 +1069,7 @@ th.chk,td.chk{width:38px;text-align:center;padding-left:10px;padding-right:4px;}
         <p style="font-size:13px;color:var(--text2);margin-bottom:18px;">Digite seu usuário ou e-mail cadastrado. Um código de recuperação será gerado para você informar ao administrador.</p>
         <div class="form-field" style="margin-bottom:14px;">
           <label>Usuário ou e-mail</label>
-          <input type="text" id="forgot-input" placeholder="ex: transp1 ou email@empresa.com" style="width:100%;padding:9px 12px;font-size:13px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'DM Sans',sans-serif;margin-top:4px;" />
+          <input type="text" id="forgot-input" placeholder="ex: transp1 ou email@empresa.com" style="width:100%;padding:9px 12px;font-size:13px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:var(--f-body);margin-top:4px;" />
         </div>
         <div class="alert-box" id="forgot-alert"></div>
         <button class="btn-blue" onclick="sendRecovery()" style="width:100%;">Buscar conta</button>
@@ -910,7 +1105,7 @@ th.chk,td.chk{width:38px;text-align:center;padding-left:10px;padding-right:4px;}
       </p>
       <div class="form-field" style="margin-bottom:14px;">
         <label>Texto da observação</label>
-        <textarea id="obs-texto" rows="3" placeholder="Ex: Loja fechada no horário da entrega, tentaremos novamente amanhã." style="width:100%;padding:9px 12px;font-size:13px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'DM Sans',sans-serif;margin-top:4px;resize:vertical;"></textarea>
+        <textarea id="obs-texto" rows="3" placeholder="Ex: Loja fechada no horário da entrega, tentaremos novamente amanhã." style="width:100%;padding:9px 12px;font-size:13px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:var(--f-body);margin-top:4px;resize:vertical;"></textarea>
       </div>
       <div class="form-field" style="margin-bottom:14px;">
         <label>Foto (opcional)</label>
@@ -944,20 +1139,20 @@ th.chk,td.chk{width:38px;text-align:center;padding-left:10px;padding-right:4px;}
       <div class="alert-box" id="addr-alert"></div>
       <div class="form-field" style="margin-bottom:12px;">
         <label>Destinatário</label>
-        <input type="text" id="addr-nome" readonly style="width:100%;padding:9px 12px;font-size:13px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--text2);font-family:'DM Sans',sans-serif;margin-top:4px;" />
+        <input type="text" id="addr-nome" readonly style="width:100%;padding:9px 12px;font-size:13px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--text2);font-family:var(--f-body);margin-top:4px;" />
       </div>
       <div class="form-field" style="margin-bottom:12px;">
         <label>Endereço completo <span style="color:var(--accent);font-size:10px;font-weight:400;">(editável)</span></label>
-        <textarea id="addr-endereco" rows="3" placeholder="Rua, número, bairro, cidade/UF" style="width:100%;padding:9px 12px;font-size:13px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'DM Sans',sans-serif;margin-top:4px;resize:vertical;"></textarea>
+        <textarea id="addr-endereco" rows="3" placeholder="Rua, número, bairro, cidade/UF" style="width:100%;padding:9px 12px;font-size:13px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:var(--f-body);margin-top:4px;resize:vertical;"></textarea>
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;">
         <div class="form-field">
           <label>CEP</label>
-          <input type="text" id="addr-cep" placeholder="00000-000" style="width:100%;padding:9px 12px;font-size:13px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'DM Sans',sans-serif;margin-top:4px;" />
+          <input type="text" id="addr-cep" placeholder="00000-000" style="width:100%;padding:9px 12px;font-size:13px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:var(--f-body);margin-top:4px;" />
         </div>
         <div class="form-field">
           <label>Complemento</label>
-          <input type="text" id="addr-comp" placeholder="Apto, bloco, ref..." style="width:100%;padding:9px 12px;font-size:13px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'DM Sans',sans-serif;margin-top:4px;" />
+          <input type="text" id="addr-comp" placeholder="Apto, bloco, ref..." style="width:100%;padding:9px 12px;font-size:13px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:var(--f-body);margin-top:4px;" />
         </div>
       </div>
       <div style="display:flex;gap:8px;">
@@ -967,8 +1162,8 @@ th.chk,td.chk{width:38px;text-align:center;padding-left:10px;padding-right:4px;}
       <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border);">
         <p style="font-size:12px;color:var(--text2);margin-bottom:8px;">Testar navegação com este endereço:</p>
         <div style="display:flex;gap:8px;">
-          <button onclick="testNavAddr('maps')" style="flex:1;padding:8px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:12px;cursor:pointer;font-family:'DM Sans',sans-serif;">🗺 Maps</button>
-          <button onclick="testNavAddr('waze')" style="flex:1;padding:8px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:12px;cursor:pointer;font-family:'DM Sans',sans-serif;">📡 Waze</button>
+          <button onclick="testNavAddr('maps')" style="flex:1;padding:8px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:12px;cursor:pointer;font-family:var(--f-body);">🗺 Maps</button>
+          <button onclick="testNavAddr('waze')" style="flex:1;padding:8px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:12px;cursor:pointer;font-family:var(--f-body);">📡 Waze</button>
         </div>
       </div>
     </div>
@@ -1002,7 +1197,7 @@ th.chk,td.chk{width:38px;text-align:center;padding-left:10px;padding-right:4px;}
         <div class="form-field" style="margin-bottom:8px;">
           <label>CNPJ <span style="color:var(--text2);font-weight:400;text-transform:none;letter-spacing:0">(digite para buscar automaticamente na Receita Federal)</span></label>
           <div style="display:flex;gap:8px;align-items:center;">
-            <input type="text" id="f-cnpj" placeholder="00.000.000/0001-00" maxlength="18" oninput="maskCnpj(this)" style="flex:1;padding:9px 12px;font-size:13px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'DM Sans',sans-serif;" />
+            <input type="text" id="f-cnpj" placeholder="00.000.000/0001-00" maxlength="18" oninput="maskCnpj(this)" style="flex:1;padding:9px 12px;font-size:13px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:var(--f-body);" />
             <button class="btn-blue" onclick="buscarCnpj()" id="btn-buscar-cnpj" style="white-space:nowrap;padding:9px 16px;">Consultar RF</button>
           </div>
         </div>
@@ -1015,35 +1210,35 @@ th.chk,td.chk{width:38px;text-align:center;padding-left:10px;padding-right:4px;}
         <div class="detail-grid" style="margin-bottom:0;">
           <div class="detail-item full">
             <div class="di-label">Razão social</div>
-            <input type="text" id="f-nome" placeholder="Preenchido automaticamente" style="width:100%;padding:8px 10px;font-size:13px;background:var(--bg2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'DM Sans',sans-serif;margin-top:4px;" />
+            <input type="text" id="f-nome" placeholder="Preenchido automaticamente" style="width:100%;padding:8px 10px;font-size:13px;background:var(--bg2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:var(--f-body);margin-top:4px;" />
           </div>
           <div class="detail-item">
             <div class="di-label">Nome fantasia</div>
-            <input type="text" id="f-fantasia" placeholder="—" style="width:100%;padding:8px 10px;font-size:13px;background:var(--bg2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'DM Sans',sans-serif;margin-top:4px;" />
+            <input type="text" id="f-fantasia" placeholder="—" style="width:100%;padding:8px 10px;font-size:13px;background:var(--bg2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:var(--f-body);margin-top:4px;" />
           </div>
           <div class="detail-item">
             <div class="di-label">Situação cadastral</div>
-            <input type="text" id="f-situacao" placeholder="—" readonly style="width:100%;padding:8px 10px;font-size:13px;background:var(--bg2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'DM Sans',sans-serif;margin-top:4px;" />
+            <input type="text" id="f-situacao" placeholder="—" readonly style="width:100%;padding:8px 10px;font-size:13px;background:var(--bg2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:var(--f-body);margin-top:4px;" />
           </div>
           <div class="detail-item">
             <div class="di-label">Município / UF</div>
-            <input type="text" id="f-municipio" placeholder="—" readonly style="width:100%;padding:8px 10px;font-size:13px;background:var(--bg2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'DM Sans',sans-serif;margin-top:4px;" />
+            <input type="text" id="f-municipio" placeholder="—" readonly style="width:100%;padding:8px 10px;font-size:13px;background:var(--bg2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:var(--f-body);margin-top:4px;" />
           </div>
           <div class="detail-item">
             <div class="di-label">Telefone</div>
-            <input type="text" id="f-telefone" placeholder="—" style="width:100%;padding:8px 10px;font-size:13px;background:var(--bg2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'DM Sans',sans-serif;margin-top:4px;" />
+            <input type="text" id="f-telefone" placeholder="—" style="width:100%;padding:8px 10px;font-size:13px;background:var(--bg2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:var(--f-body);margin-top:4px;" />
           </div>
           <div class="detail-item">
             <div class="di-label">E-mail</div>
-            <input type="text" id="f-email" placeholder="—" style="width:100%;padding:8px 10px;font-size:13px;background:var(--bg2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'DM Sans',sans-serif;margin-top:4px;" />
+            <input type="text" id="f-email" placeholder="—" style="width:100%;padding:8px 10px;font-size:13px;background:var(--bg2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:var(--f-body);margin-top:4px;" />
           </div>
           <div class="detail-item">
             <div class="di-label">CEP</div>
-            <input type="text" id="f-cep" placeholder="00000-000" style="width:100%;padding:8px 10px;font-size:13px;background:var(--bg2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'DM Sans',sans-serif;margin-top:4px;" />
+            <input type="text" id="f-cep" placeholder="00000-000" style="width:100%;padding:8px 10px;font-size:13px;background:var(--bg2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:var(--f-body);margin-top:4px;" />
           </div>
           <div class="detail-item full">
             <div class="di-label">Endereço</div>
-            <input type="text" id="f-endereco" placeholder="Rua, número, bairro..." style="width:100%;padding:8px 10px;font-size:13px;background:var(--bg2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'DM Sans',sans-serif;margin-top:4px;" />
+            <input type="text" id="f-endereco" placeholder="Rua, número, bairro..." style="width:100%;padding:8px 10px;font-size:13px;background:var(--bg2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:var(--f-body);margin-top:4px;" />
           </div>
         </div>
       </div>
@@ -1054,11 +1249,11 @@ th.chk,td.chk{width:38px;text-align:center;padding-left:10px;padding-right:4px;}
         <div class="detail-grid" style="margin-bottom:0;">
           <div class="detail-item">
             <div class="di-label">Usuário</div>
-            <input type="text" id="f-user" placeholder="ex: mauer" style="width:100%;padding:8px 10px;font-size:13px;background:var(--bg2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'DM Sans',sans-serif;margin-top:4px;" />
+            <input type="text" id="f-user" placeholder="ex: mauer" style="width:100%;padding:8px 10px;font-size:13px;background:var(--bg2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:var(--f-body);margin-top:4px;" />
           </div>
           <div class="detail-item">
             <div class="di-label" id="f-senha-label">Senha</div>
-            <input type="text" id="f-senha" placeholder="mínimo 4 caracteres" style="width:100%;padding:8px 10px;font-size:13px;background:var(--bg2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'DM Sans',sans-serif;margin-top:4px;" />
+            <input type="text" id="f-senha" placeholder="mínimo 4 caracteres" style="width:100%;padding:8px 10px;font-size:13px;background:var(--bg2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:var(--f-body);margin-top:4px;" />
           </div>
         </div>
       </div>
@@ -1077,7 +1272,7 @@ th.chk,td.chk{width:38px;text-align:center;padding-left:10px;padding-right:4px;}
     <div class="modal-head"><h3>Vincular CTe ao cliente</h3><button class="modal-close" onclick="closeModal('modal-link')">×</button></div>
     <div class="modal-body">
       <p style="font-size:13px;color:var(--text2);margin-bottom:16px;">CTe <span id="link-num" style="color:var(--text);font-weight:500;"></span> — CNPJ do tomador não encontrado em nenhum cliente cadastrado. Vincule manualmente:</p>
-      <div class="form-field" style="margin-bottom:14px;"><label>Cliente</label><select id="link-select" style="width:100%;padding:9px 12px;font-size:13px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'DM Sans',sans-serif;"></select></div>
+      <div class="form-field" style="margin-bottom:14px;"><label>Cliente</label><select id="link-select" style="width:100%;padding:9px 12px;font-size:13px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:var(--f-body);"></select></div>
       <button class="btn-blue" style="width:100%;" onclick="confirmLink()">Vincular</button>
     </div>
   </div>
@@ -1086,7 +1281,7 @@ th.chk,td.chk{width:38px;text-align:center;padding-left:10px;padding-right:4px;}
 <!-- ═══════ DRIVER PAGE ═══════ -->
 <div id="page-driver" class="page">
   <div class="driver-header">
-    <h1>📦 SS Express — Entregas</h1>
+    <h1><img class="brand-img" src="financeiro/logo-nome.svg" alt="SSEXPRESS Transportes" width="143" height="30"><small>Entregas</small></h1>
     <button onclick="doLogout()">Sair</button>
   </div>
   <div class="driver-content">
@@ -2657,76 +2852,196 @@ function processXmlText(xmlStr, fname, tipo, logEl) {
   renderAdminStats(); renderDash(); renderAdminCtes();
 }
 
-function handleFiles(files, tipo) {
-  const logEl = document.getElementById(tipo==='cte' ? 'log-cte' : 'log-evt');
-  Array.from(files).forEach(file => {
-    const isZip = file.name.toLowerCase().endsWith('.zip');
-    if (isZip) {
-      // Show a loading entry
-      const loadRow = document.createElement('div'); loadRow.className='log-row';
-      loadRow.innerHTML=`<div class="log-icon log-warn" style="background:var(--blue-bg);color:var(--accent)">↓</div><span class="log-file">${file.name}</span><span class="log-msg" id="zip-progress-${file.name.replace(/\W/g,'_')}">Descompactando...</span>`;
-      logEl.prepend(loadRow);
-
-      const reader = new FileReader();
-      reader.onload = async e => {
-        try {
-          const zip = await JSZip.loadAsync(e.target.result);
-          const xmlFiles = Object.keys(zip.files).filter(n => n.toLowerCase().endsWith('.xml') && !zip.files[n].dir);
-          const progEl = document.getElementById('zip-progress-'+file.name.replace(/\W/g,'_'));
-          if (progEl) progEl.textContent = `${xmlFiles.length} XML(s) encontrado(s) — processando...`;
-          let ok=0, err=0;
-          const chavesImportadas = [];
-          for (const xmlPath of xmlFiles) {
-            const content = await zip.files[xmlPath].async('string');
-            const fname = xmlPath.split('/').pop();
-            const res = tipo==='cte' ? parseCteXml(content, fname, true) : parseEventoXml(content, fname);
-            addLogRow(logEl, res.ok, fname, res.msg, res.ok && res.needsLink ? res.chave : null);
-            if (res.ok) { ok++; if (tipo==='cte' && res.chave) chavesImportadas.push(res.chave); } else { err++; }
-          }
-          if (tipo==='cte' && dirtyCtes.size) {
-            if (progEl) progEl.textContent = `Salvando ${dirtyCtes.size} CT-e(s) na nuvem...`;
-            await flushDirtyCtesBatched(function(done,total){ if (progEl) progEl.textContent = `Salvando na nuvem: ${done}/${total}...`; });
-            save(); // salva também o resto do store (ex: clientes novos criados durante a importação)
-          }
-          if (progEl) progEl.textContent = `ZIP processado: ${ok} importado(s)${err?' — '+err+' erro(s)':''}`;
-          renderAdminStats(); renderDash(); renderAdminCtes();
-
-          // Mostra quantos CT-es caíram em cada mês, pra confirmar que datas antigas
-          // (de CT-es retroativos) foram reconhecidas certinho pelo dhEmi do XML.
-          if (tipo==='cte' && chavesImportadas.length) {
-            const porMes = {};
-            chavesImportadas.forEach(function(ch){
-              const cte = store.ctes.find(function(c){ return c.chave===ch; });
-              if (!cte) return;
-              const k = dataOnlyKey(cte.dataEmissao).slice(0,7);
-              if (!k) return;
-              porMes[k] = (porMes[k]||0) + 1;
-            });
-            const nomesMes = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
-            const resumo = Object.keys(porMes).sort().map(function(k){
-              const partes = k.split('-'); const label = nomesMes[parseInt(partes[1])-1]+'/'+partes[0];
-              return label+': '+porMes[k];
-            }).join('  •  ');
-            if (resumo) {
-              const summaryRow = document.createElement('div');
-              summaryRow.className = 'log-row';
-              summaryRow.style.cssText = 'background:var(--blue-bg);color:var(--accent);font-size:12px;';
-              summaryRow.innerHTML = '<div class="log-icon" style="background:transparent;">📅</div><span class="log-msg">Distribuição por mês: '+resumo+'</span>';
-              logEl.prepend(summaryRow);
-            }
-          }
-        } catch(ex) {
-          addLogRow(logEl, false, file.name, 'Erro ao descompactar ZIP: '+ex.message, null);
-        }
-      };
-      reader.readAsArrayBuffer(file);
-    } else {
-      // XML direto
-      const reader = new FileReader();
-      reader.onload = e => processXmlText(e.target.result, file.name, tipo, logEl);
-      reader.readAsText(file, 'UTF-8');
-    }
+// ─── IMPORTAÇÃO DE ZIP / XML ─────────────────────────────────
+// O tipo do arquivo é reconhecido pelo CONTEÚDO (assinatura "PK" do ZIP), não só pela
+// extensão: no celular o arquivo escolhido às vezes chega sem ".zip" no nome e antes
+// era lido como XML, dando "XML inválido" em vez de descompactar.
+let _zipSeq = 0;
+const JSZIP_FALLBACKS = [
+  'https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js',
+  'https://unpkg.com/jszip@3.10.1/dist/jszip.min.js'
+];
+// Garante que a biblioteca de ZIP está carregada; se o CDN principal falhou, tenta outros.
+function ensureJSZip() {
+  if (typeof JSZip !== 'undefined') return Promise.resolve(true);
+  return JSZIP_FALLBACKS.reduce(function(prev, url){
+    return prev.then(function(ok){
+      if (ok || typeof JSZip !== 'undefined') return true;
+      return new Promise(function(resolve){
+        const sc = document.createElement('script');
+        sc.src = url;
+        sc.onload = function(){ resolve(typeof JSZip !== 'undefined'); };
+        sc.onerror = function(){ resolve(false); };
+        document.head.appendChild(sc);
+      });
+    });
+  }, Promise.resolve(false));
+}
+function readFileAsArrayBuffer(file) {
+  return new Promise(function(resolve, reject){
+    const r = new FileReader();
+    r.onload = function(e){ resolve(e.target.result); };
+    r.onerror = function(){ reject(r.error || new Error('não foi possível ler o arquivo')); };
+    r.readAsArrayBuffer(file);
   });
+}
+function detectArchiveKind(buf) {
+  const b = new Uint8Array(buf, 0, Math.min(8, buf.byteLength));
+  if (b[0]===0x50 && b[1]===0x4B) return 'zip';                                   // PK
+  if (b[0]===0x52 && b[1]===0x61 && b[2]===0x72 && b[3]===0x21) return 'rar';     // Rar!
+  if (b[0]===0x37 && b[1]===0x7A && b[2]===0xBC && b[3]===0xAF) return '7z';      // 7z
+  if (b[0]===0x1F && b[1]===0x8B) return 'gz';
+  return 'other';
+}
+function decodeXmlBytes(buf) {
+  // CT-e é UTF-8; se vier com BOM ou outra codificação declarada, respeita.
+  let txt = new TextDecoder('utf-8').decode(buf);
+  const m = txt.slice(0, 200).match(/encoding=["']([\w-]+)["']/i);
+  if (m && !/utf-?8/i.test(m[1])) {
+    try { txt = new TextDecoder(m[1]).decode(buf); } catch(e) {}
+  }
+  return txt.replace(/^﻿/, '');
+}
+// Decide o parser pelo conteúdo: um ZIP do emissor costuma trazer CT-es e eventos misturados.
+function xmlKind(xmlStr, tipoPadrao) {
+  const head = xmlStr.slice(0, 4000);
+  if (/<(procEventoCTe|eventoCTe|retEventoCTe)[\s>]/.test(head)) return 'evento';
+  if (/<infCte[\s>]/.test(xmlStr) && !/<infEvento[\s>]/.test(head)) return 'cte';
+  return tipoPadrao;
+}
+// Abre o ZIP (inclusive ZIPs dentro de ZIP) e devolve a lista de XMLs {nome, texto}.
+async function extractXmlsFromZip(buf, prefix, out, info, depth) {
+  const zip = await JSZip.loadAsync(buf);
+  const nomes = Object.keys(zip.files).filter(function(n){ return !zip.files[n].dir; });
+  for (const n of nomes) {
+    const lower = n.toLowerCase();
+    const base = n.split('/').pop();
+    if (base.startsWith('._') || lower.indexOf('__macosx/') === 0) continue; // lixo do Mac
+    if (lower.endsWith('.xml')) {
+      const bytes = await zip.files[n].async('uint8array');
+      out.push({ nome: base, texto: decodeXmlBytes(bytes) });
+    } else if (lower.endsWith('.zip') && depth < 3) {
+      const inner = await zip.files[n].async('arraybuffer');
+      info.zipsInternos++;
+      await extractXmlsFromZip(inner, prefix + base + '/', out, info, depth + 1);
+    } else {
+      info.ignorados.push(base);
+    }
+  }
+}
+function friendlyZipError(ex) {
+  const m = (ex && ex.message) || String(ex);
+  if (/compression|deflate64|method/i.test(m)) return 'o ZIP usa uma compactação que o sistema não abre (Deflate64). Descompacte no computador e compacte de novo com "Enviar para > Pasta compactada" ou 7-Zip no modo ZIP normal.';
+  if (/encrypt|password/i.test(m)) return 'o ZIP está protegido por senha. Gere o arquivo sem senha.';
+  if (/end of central directory|corrupt|signature|invalid/i.test(m)) return 'o arquivo ZIP está incompleto ou corrompido (o download pode ter sido interrompido). Baixe de novo e tente outra vez.';
+  return m;
+}
+
+async function importArchive(file, buf, tipo, logEl) {
+  const pid = 'zip-progress-' + (++_zipSeq);
+  const loadRow = document.createElement('div'); loadRow.className='log-row';
+  loadRow.innerHTML=`<div class="log-icon log-warn" style="background:var(--blue-bg);color:var(--accent)">↓</div><span class="log-file">${file.name}</span><span class="log-msg" id="${pid}">Descompactando...</span>`;
+  logEl.prepend(loadRow);
+  const progEl = document.getElementById(pid);
+  const setProg = function(t){ if (progEl) progEl.textContent = t; };
+
+  if (!(await ensureJSZip())) {
+    setProg('Não foi possível carregar o descompactador de ZIP. Verifique a internet e recarregue a página (Ctrl+F5).');
+    return;
+  }
+  const xmls = [], info = { zipsInternos: 0, ignorados: [] };
+  try {
+    await extractXmlsFromZip(buf, '', xmls, info, 0);
+  } catch(ex) {
+    console.error('[ZIP] erro ao abrir', file.name, ex);
+    setProg('Erro ao descompactar: ' + friendlyZipError(ex));
+    return;
+  }
+  if (!xmls.length) {
+    const amostra = info.ignorados.slice(0, 5).join(', ');
+    setProg('Nenhum XML encontrado dentro do ZIP' + (amostra ? ' (contém: ' + amostra + (info.ignorados.length > 5 ? '…' : '') + ')' : '') + '.');
+    return;
+  }
+  setProg(`${xmls.length} XML(s) encontrado(s)${info.zipsInternos ? ' em ' + (info.zipsInternos + 1) + ' ZIPs' : ''} — processando...`);
+
+  // CT-es primeiro, eventos depois (o evento precisa do CT-e já cadastrado)
+  const itens = xmls.map(function(x){ return { nome: x.nome, texto: x.texto, kind: xmlKind(x.texto, tipo) }; });
+  itens.sort(function(a, b){ return (a.kind === 'cte' ? 0 : 1) - (b.kind === 'cte' ? 0 : 1); });
+
+  let ok = 0, err = 0, i = 0;
+  const chavesImportadas = [];
+  for (const it of itens) {
+    i++;
+    let res;
+    try {
+      res = it.kind === 'cte' ? parseCteXml(it.texto, it.nome, true) : parseEventoXml(it.texto, it.nome);
+    } catch(ex) {
+      res = { ok: false, msg: 'Erro: ' + ex.message };
+    }
+    addLogRow(logEl, res.ok, it.nome, res.msg, res.ok && res.needsLink ? res.chave : null);
+    if (res.ok) { ok++; if (it.kind === 'cte' && res.chave) chavesImportadas.push(res.chave); } else { err++; }
+    if (i % 50 === 0) { setProg(`Processando ${i}/${itens.length}...`); await new Promise(function(r){ setTimeout(r, 0); }); }
+  }
+  if (dirtyCtes.size) {
+    setProg(`Salvando ${dirtyCtes.size} CT-e(s) na nuvem...`);
+    try {
+      await flushDirtyCtesBatched(function(done,total){ setProg(`Salvando na nuvem: ${done}/${total}...`); });
+      save(); // salva também o resto do store (ex: clientes novos criados durante a importação)
+    } catch(ex) {
+      console.error('[ZIP] erro ao salvar na nuvem', ex);
+      setProg(`${ok} lido(s), mas houve erro ao salvar na nuvem: ${ex.message}. Tente importar de novo.`);
+      renderAdminStats(); renderDash(); renderAdminCtes();
+      return;
+    }
+  }
+  setProg(`ZIP processado: ${ok} importado(s)${err ? ' — ' + err + ' erro(s)' : ''}`);
+  renderAdminStats(); renderDash(); renderAdminCtes();
+
+  // Mostra quantos CT-es caíram em cada mês, pra confirmar que datas antigas
+  // (de CT-es retroativos) foram reconhecidas certinho pelo dhEmi do XML.
+  if (chavesImportadas.length) {
+    const porMes = {};
+    chavesImportadas.forEach(function(ch){
+      const cte = store.ctes.find(function(c){ return c.chave===ch; });
+      if (!cte) return;
+      const k = dataOnlyKey(cte.dataEmissao).slice(0,7);
+      if (!k) return;
+      porMes[k] = (porMes[k]||0) + 1;
+    });
+    const nomesMes = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+    const resumo = Object.keys(porMes).sort().map(function(k){
+      const partes = k.split('-'); const label = nomesMes[parseInt(partes[1])-1]+'/'+partes[0];
+      return label+': '+porMes[k];
+    }).join('  •  ');
+    if (resumo) {
+      const summaryRow = document.createElement('div');
+      summaryRow.className = 'log-row';
+      summaryRow.style.cssText = 'background:var(--blue-bg);color:var(--accent);font-size:12px;';
+      summaryRow.innerHTML = '<div class="log-icon" style="background:transparent;">📅</div><span class="log-msg">Distribuição por mês: '+resumo+'</span>';
+      logEl.prepend(summaryRow);
+    }
+  }
+}
+
+async function handleFiles(files, tipo, inputEl) {
+  const logEl = document.getElementById(tipo==='cte' ? 'log-cte' : 'log-evt');
+  const lista = Array.from(files || []);
+  if (inputEl) inputEl.value = ''; // permite escolher o mesmo arquivo de novo
+  // Um arquivo por vez: dois ZIPs grandes ao mesmo tempo disputavam a gravação na nuvem.
+  for (const file of lista) {
+    let buf;
+    try { buf = await readFileAsArrayBuffer(file); }
+    catch(ex) { addLogRow(logEl, false, file.name, 'Não foi possível ler o arquivo: ' + ex.message, null); continue; }
+    const kind = detectArchiveKind(buf);
+    if (kind === 'zip') { await importArchive(file, buf, tipo, logEl); continue; }
+    if (kind === 'rar' || kind === '7z' || kind === 'gz') {
+      addLogRow(logEl, false, file.name, `Este arquivo é ${kind.toUpperCase()}, não ZIP. Descompacte no computador e envie os XMLs (ou compacte de novo em .zip).`, null);
+      continue;
+    }
+    // XML direto
+    const texto = decodeXmlBytes(buf);
+    processXmlText(texto, file.name, xmlKind(texto, tipo), logEl);
+  }
 }
 function onDrag(e,id){e.preventDefault();document.getElementById(id).classList.add('drag');}
 function offDrag(id){document.getElementById(id).classList.remove('drag');}
