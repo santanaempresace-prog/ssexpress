@@ -4470,6 +4470,7 @@ function assignCtes() {
   checked.forEach(function(cb) {
     var cte = store.ctes.find(function(c){ return c.chave===cb.value; });
     if (cte) {
+      cte.statusAntesAtribuir = cte.status; // guardado pra poder desfazer a atribuição
       cte.driverId = driverId;
       cte.driverName = driver ? driver.name : '';
       cte.status = 'Saiu para entrega';
@@ -4505,8 +4506,82 @@ function addDriver() {
 function removeDriver(driverId) {
   if (!confirm('Remover este motorista? Os CTes dele voltam para sem motorista.')) return;
   store.users = store.users.filter(function(u){ return u.driverId!==driverId; });
-  store.ctes.filter(function(c){ return c.driverId===driverId; }).forEach(function(c){ delete c.driverId; delete c.driverName; });
+  // markCteDirty é obrigatório: sem ele a mudança fica só neste aparelho e o listener
+  // da nuvem traz o motorista de volta no CT-e na próxima sincronização.
+  store.ctes.filter(function(c){ return c.driverId===driverId; }).forEach(function(c){
+    delete c.driverId; delete c.driverName; delete c.routeOrder;
+    markCteDirty(c.chave);
+  });
   save(); renderDriversTab();
+}
+
+// ─── DESFAZER / CORRIGIR ATRIBUIÇÃO ──────────────────────────
+// Usado quando o CT-e foi lançado no motorista errado. Não exclui o CT-e:
+// só tira do roteiro do motorista (volta pra lista "Atribuir") ou move direto pro certo.
+function getRouteSelectedChaves() {
+  return Array.prototype.map.call(
+    document.querySelectorAll('#route-order-list input.route-chk:checked'),
+    function(cb){ return cb.value; }
+  );
+}
+
+function toggleAllRouteChk(checked) {
+  document.querySelectorAll('#route-order-list input.route-chk').forEach(function(cb){ cb.checked = checked; });
+}
+
+function unassignCtes(chaves) {
+  if (!chaves || !chaves.length) { alert('Selecione pelo menos um CT-e.'); return; }
+  var ctes = store.ctes.filter(function(c){ return chaves.indexOf(c.chave) !== -1 && c.driverId; });
+  if (!ctes.length) return;
+  var nome = ctes[0].driverName || 'o motorista';
+  var nums = ctes.map(function(c){ return '#'+c.numero; }).join(', ');
+  if (!confirm('Tirar '+ctes.length+' CT-e(s) de '+nome+'?\n\n'+nums+'\n\nO CT-e NÃO é excluído — ele volta para a lista "Atribuir CTes a motorista".')) return;
+  var agora = new Date().toISOString();
+  ctes.forEach(function(c){
+    var antigo = c.driverName || ('Motorista #'+c.driverId);
+    delete c.driverId; delete c.driverName; delete c.routeOrder; delete c.dataSaida;
+    if (c.status === 'Saiu para entrega') c.status = c.statusAntesAtribuir || 'No depot';
+    delete c.statusAntesAtribuir;
+    c.eventos = c.eventos || [];
+    var ev = { label: 'Retirado do motorista '+antigo, dhEvento: agora, seq: 'manual' };
+    c.eventos.push(ev);
+    markEventoPending(c.chave, ev);
+    markCteDirty(c.chave);
+  });
+  save();
+  // não usa renderDriversTab(): ele recria o select de motorista e perde a seleção do roteiro
+  renderDriversTable(); renderAssignList();
+  renderRouteOrder();
+}
+
+function moveCtesToDriver(chaves, newDriverId) {
+  newDriverId = parseInt(newDriverId);
+  if (!chaves || !chaves.length) { alert('Selecione pelo menos um CT-e.'); return; }
+  if (!newDriverId) { alert('Escolha o motorista certo.'); return; }
+  var novo = store.users.find(function(u){ return u.driverId === newDriverId; });
+  if (!novo) { alert('Motorista não encontrado.'); return; }
+  var ctes = store.ctes.filter(function(c){ return chaves.indexOf(c.chave) !== -1 && c.driverId !== newDriverId; });
+  if (!ctes.length) { alert('Esses CT-es já estão com '+novo.name+'.'); return; }
+  if (!confirm('Mover '+ctes.length+' CT-e(s) para '+novo.name+'?')) return;
+  var maxOrder = store.ctes.filter(function(c){ return c.driverId===newDriverId && c.routeOrder!=null; })
+    .reduce(function(m,c){ return Math.max(m, c.routeOrder); }, -1);
+  var agora = new Date().toISOString();
+  ctes.forEach(function(c){
+    var antigo = c.driverName || ('Motorista #'+c.driverId);
+    c.driverId = newDriverId;
+    c.driverName = novo.name;
+    c.routeOrder = ++maxOrder;
+    c.eventos = c.eventos || [];
+    var ev = { label: 'Motorista corrigido: '+antigo+' → '+novo.name, dhEvento: agora, seq: 'manual' };
+    c.eventos.push(ev);
+    markEventoPending(c.chave, ev);
+    markCteDirty(c.chave);
+  });
+  save();
+  // não usa renderDriversTab(): ele recria o select de motorista e perde a seleção do roteiro
+  renderDriversTable(); renderAssignList();
+  renderRouteOrder();
+  alert('✓ '+ctes.length+' CT-e(s) movido(s) para '+novo.name);
 }
 
 function viewDriverDeliveries(driverId) {
@@ -4815,6 +4890,20 @@ function renderRouteOrder() {
   container.innerHTML = '';
   container.appendChild(header);
 
+  // Barra de correção: CT-e lançado no motorista errado
+  var outros = store.users.filter(function(u){ return u.role==='driver' && u.driverId!==driverId; });
+  var fixBar = document.createElement('div');
+  fixBar.style.cssText = 'display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px;margin-bottom:12px;border:1px dashed var(--border);border-radius:8px;background:var(--bg3);font-size:12px;';
+  fixBar.innerHTML = '<label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" onchange="toggleAllRouteChk(this.checked)" style="accent-color:var(--accent);"/> Todos</label>'
+    + '<span style="color:var(--text2);">Lançou no motorista errado?</span>'
+    + '<select id="route-move-sel" style="padding:5px 8px;font-size:12px;background:var(--bg2);border:1px solid var(--border);border-radius:6px;color:var(--text);">'
+    + '<option value="">Mover para...</option>'
+    + outros.map(function(u){ return '<option value="'+u.driverId+'">'+u.name+'</option>'; }).join('')
+    + '</select>'
+    + '<button class="btn-sm" onclick="moveCtesToDriver(getRouteSelectedChaves(), document.getElementById(\'route-move-sel\').value)">Mover selecionados</button>'
+    + '<button class="btn-sm danger" onclick="unassignCtes(getRouteSelectedChaves())">Tirar do motorista</button>';
+  container.appendChild(fixBar);
+
   ctes.forEach(function(cte, i) {
     var addr = buildDestAddress(cte);
     var hasFullAddr = addr && addr !== (cte.destino||'').replace('/',' ')+', Brasil';
@@ -4827,7 +4916,8 @@ function renderRouteOrder() {
 
     var mainRow = document.createElement('div');
     mainRow.style.cssText = 'display:flex;align-items:center;gap:8px;width:100%;';
-    mainRow.innerHTML = '<span class="sort-handle" title="Arraste para reordenar">⠿</span>'
+    mainRow.innerHTML = '<input type="checkbox" class="route-chk" value="'+cte.chave+'" draggable="false" style="accent-color:var(--accent);width:15px;height:15px;flex-shrink:0;" />'
+      + '<span class="sort-handle" title="Arraste para reordenar">⠿</span>'
       + '<div class="assign-order-num">'+(i+1)+'</div>'
       + '<div style="flex:1;min-width:0;">'
       + '<div style="font-size:13px;font-weight:500;">#'+cte.numero+' — '+(cte.destNome||cte.destino)+'</div>'
@@ -4839,7 +4929,8 @@ function renderRouteOrder() {
       + '<button class="edit-addr-btn" title="Editar endereço" data-chave="'+cte.chave+'" onclick="openAddrEdit(this.dataset.chave)">✏️</button>'
       + '</div>'
       + '</div>'
-      + '<span style="font-size:11px;color:var(--text2);flex-shrink:0;">'+cte.status+'</span>';
+      + '<span style="font-size:11px;color:var(--text2);flex-shrink:0;">'+cte.status+'</span>'
+      + '<button class="btn-sm danger" title="Tirar deste motorista (não exclui o CT-e)" data-chave="'+cte.chave+'" onclick="unassignCtes([this.dataset.chave])" style="flex-shrink:0;">Tirar</button>';
 
     row.appendChild(mainRow);
 
