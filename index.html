@@ -21,6 +21,8 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
 <style>
 :root{
   /* Fundos — escala quente de cinza, não preto puro */
@@ -521,6 +523,56 @@ tr:hover td{background:var(--bg3);}
   .search-row input[type=text]{flex:1 1 100%;min-width:0;}
 }
 </style>
+<style>
+/* ═══ Rota inteligente (estilo Spoke) ═══ */
+.rota-painel{background:var(--bg3);border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:14px}
+.rota-cfg{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-start}
+.rota-f{display:flex;flex-direction:column;gap:4px;flex:1 1 120px;min-width:0}
+.rota-f label{font-size:11px;font-weight:600;color:var(--text2)}
+.rota-f input,.rota-f select{padding:8px 10px;font-size:13px;background:var(--bg2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:var(--f-body);width:100%;min-width:0}
+.rota-acts{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0}
+.rota-acts .btn-blue{padding:10px 16px}
+#rota-map{height:400px;border-radius:10px;border:1px solid var(--border);background:var(--bg4);z-index:0}
+.rota-mut{font-size:12px;color:var(--text2)}
+.rota-sub{font-size:12px;font-weight:600;color:var(--text2);margin:12px 0 4px;text-transform:uppercase;letter-spacing:.05em}
+.rota-vivo-row{padding:9px 4px;border-top:1px solid var(--border);cursor:pointer}
+.rota-vivo-row:hover{background:var(--bg2)}
+.rota-prog{height:6px;background:var(--bg4);border-radius:9px;overflow:hidden;margin:5px 0 3px}.rota-prog i{display:block;height:100%;background:var(--green)}
+.rota-tag{display:inline-block;font-size:11px;font-weight:600;padding:1px 8px;border-radius:20px;background:var(--bg4);color:var(--text2);margin-right:4px;vertical-align:1px}
+.rota-tag.ok{background:var(--green-bg,#e3f5ea);color:var(--green)}.rota-tag.apx{background:var(--amber-bg,#fdf1db);color:var(--amber)}.rota-tag.bad{background:var(--accent-soft);color:var(--accent-ink,var(--accent))}
+.rota-eta{font-size:12px;font-weight:700;color:var(--text);margin-right:6px}
+.rota-extra{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;width:100%;padding:4px 0 2px 52px}
+.rota-chk{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--text2);cursor:pointer;margin-right:8px}
+.rota-chk input[type=time]{padding:3px 6px;font-size:12px;border:1px solid var(--border);border-radius:6px;background:var(--bg2);color:var(--text)}
+.rota-mk{width:28px;height:28px;border-radius:50%;color:#fff;font:700 12px/24px var(--f-body);text-align:center;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.45)}
+.rota-mk.base{border-radius:5px;width:30px;height:30px;line-height:26px}
+.rota-truck{background:#141416;color:#fff;font:600 12px/22px var(--f-body);padding:0 8px;border-radius:13px;border:2px solid #E30613;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.4);display:inline-block}
+.rota-dividir{margin-top:14px;padding:12px;border:1px dashed var(--border2,var(--border));border-radius:10px;background:var(--bg3)}
+#rota-div-drivers{display:flex;flex-wrap:wrap;gap:4px 14px;margin:8px 0 10px}
+#rota-drv-info{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:10px;font-size:13px;color:var(--text)}
+.rota-gps{font-size:11px;color:var(--text2);width:100%}
+.rota-drv-extra{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:-4px 0 10px}
+.rota-obs{width:100%;font-size:13px;color:var(--amber);font-weight:600}
+.rota-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
+.rota-btns button{padding:11px;border-radius:10px;border:1px solid var(--border);background:var(--bg2);color:var(--text);font-size:13px;font-weight:600;font-family:var(--f-body);cursor:pointer}
+.rota-btns .btn-rota-wa{border-color:#25d366;color:#128c4a}
+.rota-btns .btn-rota-oc{color:var(--accent)}
+#rc-sig{width:100%;height:180px;border:2px dashed var(--border2,#bbb);border-radius:10px;background:#fff;touch-action:none;display:block;margin-top:4px}
+.btn-app-novo.on{background:var(--green-bg,#e3f5ea);color:var(--green);border-color:var(--green)}
+.rota-comp{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;font-size:13px}
+#rota-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#141416;color:#fff;padding:11px 16px;border-radius:10px;z-index:100001;max-width:92vw;display:none;font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.3)}
+#rota-busy{position:fixed;inset:0;background:rgba(255,255,255,.8);z-index:100002;display:none;align-items:center;justify-content:center;text-align:center;font-weight:600;color:#141416}
+.rota-spin{width:34px;height:34px;border:4px solid #ddd;border-top-color:#E30613;border-radius:50%;margin:0 auto 10px;animation:spin .8s linear infinite}
+#rastreio-publico{position:fixed;inset:0;background:#F2F2F3;z-index:100000;overflow:auto;font-family:var(--f-body);color:#141416}
+#rastreio-publico .rp-box{max-width:520px;margin:0 auto;padding:0 0 30px}
+#rastreio-publico .rp-head{background:#141416;padding:14px 18px;border-bottom:4px solid #E30613}
+#rastreio-publico #rp-body{background:#fff;margin:16px;border-radius:14px;padding:20px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+#rastreio-publico h2{font-family:var(--f-display);font-size:26px;margin:4px 0 10px;line-height:1.1}
+#rastreio-publico .rp-num{font-size:13px;color:#5E6067}
+#rastreio-publico .rp-st{display:inline-block;background:#fff1e6;color:#b85600;font-weight:700;padding:5px 12px;border-radius:20px;margin-bottom:8px}
+#rastreio-publico .rp-st.ok{background:#e3f5ea;color:#1e8a4c}#rastreio-publico .rp-st.bad{background:#FDE6E7;color:#C00510}
+#rastreio-publico .rp-eta{font-size:18px}
+</style>
 </head>
 <body>
 <div id="boot-loading" style="position:fixed;inset:0;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9999;gap:18px;">
@@ -904,6 +956,12 @@ tr:hover td{background:var(--bg3);}
           <p style="font-size:12px;color:var(--text2);margin-bottom:10px;">Selecione os CTes com status <strong style="color:var(--text)">Manifestado, Coletado ou Em trânsito</strong> para atribuir ao motorista:</p>
           <div id="assign-cte-list" style="max-height:260px;overflow-y:auto;"></div>
           <button class="btn-blue" onclick="assignCtes()" style="margin-top:12px;width:100%;">Atribuir CTes selecionados</button>
+          <div class="rota-dividir">
+            <strong style="font-size:13px;">⚡ Ou dividir automaticamente</strong>
+            <p class="rota-mut" style="margin-top:2px;">Marque os CT-es acima e os motoristas que vão rodar. O sistema divide pelo caminho mais curto, equilibra o tempo de cada um e já otimiza as rotas.</p>
+            <div id="rota-div-drivers"></div>
+            <button class="btn-outline" onclick="rotaDividir()" style="width:100%;">Dividir e otimizar</button>
+          </div>
         </div>
       </div>
 
@@ -920,7 +978,18 @@ tr:hover td{background:var(--bg3);}
           </div>
         </div>
         <div style="padding:16px;">
-          <p style="font-size:12px;color:var(--text2);margin-bottom:12px;">Arraste os cards para definir a <strong style="color:var(--text)">ordem das entregas</strong>. O motorista verá esta sequência no celular.</p>
+          <div class="rota-painel">
+            <div class="rota-cfg">
+              <div class="rota-f" style="flex:2 1 280px"><label>Saída (base)</label><div style="display:flex;gap:6px"><input id="rota-base" placeholder="Endereço da base, ex.: Rua Benedito de Araújo Novaes, 348, Itapevi/SP" onkeydown="if(event.key==='Enter')rLocalizarBase()"><button class="btn-outline" onclick="rLocalizarBase()" style="padding:7px 12px;font-size:13px;">Localizar</button></div><span class="rota-mut" id="rota-base-st"></span></div>
+              <div class="rota-f"><label>Horário de saída</label><input type="time" id="rota-saida" onchange="rotaCfgChange()"></div>
+              <div class="rota-f"><label>Minutos por parada</label><input type="number" id="rota-svc" min="0" max="120" onchange="rotaCfgChange()"></div>
+              <div class="rota-f"><label>Volta à base</label><select id="rota-volta" onchange="rotaCfgChange()"><option value="1">Sim</option><option value="0">Não</option></select></div>
+            </div>
+            <div class="rota-acts"><button class="btn-blue" onclick="rotaOtimizarMotorista()">⚡ Otimizar rota pelas ruas</button><span id="rota-resumo" class="rota-mut"></span></div>
+            <div id="rota-map"></div>
+            <div id="rota-vivo"></div>
+          </div>
+          <p style="font-size:12px;color:var(--text2);margin-bottom:12px;">A ordem abaixo é a que o motorista vê no celular. Use <strong style="color:var(--text)">Otimizar rota</strong> ou arraste os cards para ajustar. Arraste um pino no mapa para corrigir um endereço: a correção fica salva.</p>
           <div id="route-order-list"></div>
           <div id="route-maps-preview" style="margin-top:12px;display:none;">
             <a id="route-maps-link" href="#" target="_blank" class="btn-blue" style="display:inline-flex;align-items:center;gap:6px;text-decoration:none;padding:10px 18px;border-radius:10px;">🗺 Abrir rota completa no Google Maps</a>
@@ -2778,6 +2847,7 @@ function parseCteXml(xmlStr, fname, skipSave) {
     const destNumero= dest?.querySelector('nro')?.textContent.trim()||'';
     const destComp  = dest?.querySelector('xCpl')?.textContent.trim()||'';
     const destBairro= dest?.querySelector('xBairro')?.textContent.trim()||'';
+    const destFone  = (dest?.querySelector('fone')?.textContent||'').trim();
     // Build formatted address
     const destEndParts = [destLogr, destNumero, destComp, destBairro, destMun, destUF].filter(Boolean);
     const destEndFormatado = destEndParts.join(', ');
@@ -2791,7 +2861,7 @@ function parseCteXml(xmlStr, fname, skipSave) {
     const diasDesdeEmissao = dataEmissao ? (Date.now() - new Date(dataEmissao).getTime()) / 86400000 : 0;
     const isAntigo = diasDesdeEmissao > 7;
     const statusInicial = isAntigo ? 'Entregue' : 'Manifestado';
-    const cte = { chave:chave||`gen-${numero}-${Date.now()}`, numero, serie, dataEmissao, valor, peso, volumes:String(volumes), origem, destino, remNome, destNome, tomadorCnpj, tomadorNome, destCnpj, destCep, destEndereco:destEndFormatado, status:statusInicial, clientId:client?client.id:null, eventos:[], xmlFile:fname, nfeChaves:nfeChaves, nfeNumeros:nfeNumeros };
+    const cte = { chave:chave||`gen-${numero}-${Date.now()}`, numero, serie, dataEmissao, valor, peso, volumes:String(volumes), origem, destino, remNome, destNome, tomadorCnpj, tomadorNome, destCnpj, destCep, destEndereco:destEndFormatado, destFone, destLogr, destNumero, destBairro, destMun, destUF, status:statusInicial, clientId:client?client.id:null, eventos:[], xmlFile:fname, nfeChaves:nfeChaves, nfeNumeros:nfeNumeros };
     if (isAntigo) cte.entregueEm = dataEmissao;
     store.ctes.push(cte);
     markCteDirty(cte.chave);
@@ -3915,7 +3985,7 @@ function renderDriverList() {
     return isToday(c.entregueEm || c.statusUpdatedAt);
   });
   // Sort by routeOrder
-  allMyCtes.sort(function(a,b){ return (a.routeOrder||999) - (b.routeOrder||999); });
+  allMyCtes.sort(function(a,b){ return (a.routeOrder!=null?a.routeOrder:999) - (b.routeOrder!=null?b.routeOrder:999); });
 
   allMyCtes.forEach(function(c){
     var finalizado = c.status === 'Entregue' || c.status === 'Devolvido';
@@ -4299,7 +4369,7 @@ function handlePhoto(input) {
   });
 }
 
-function confirmDelivery(chave) {
+function confirmDelivery(chave, extra) {
   var cte = store.ctes.find(function(c){ return c.chave === chave; });
   if (!cte) return;
   var slots = getRequiredPhotoSlots(cte);
@@ -4310,20 +4380,30 @@ function confirmDelivery(chave) {
       : 'Tire uma foto do comprovante antes de confirmar.');
     return;
   }
-  if (!confirm('Confirmar entrega do CTe #'+cte.numero+'?')) return;
+  // App novo (piloto): abre o comprovante com nome de quem recebeu + assinatura + GPS.
+  // Motoristas no app antigo continuam com a confirmação simples de sempre.
+  if (!extra) {
+    if (rotaAppNovo()) { rotaAbrirComprovante(chave); return; }
+    if (!confirm('Confirmar entrega do CTe #'+cte.numero+'?')) return;
+    extra = {};
+  }
   if (!cloudReady) {
     alert('Sem conexão com o sistema agora. A entrega NÃO foi confirmada — tente de novo quando tiver sinal.');
     return;
   }
-  var antes = { status: cte.status, entregueEm: cte.entregueEm, statusUpdatedAt: cte.statusUpdatedAt, driverPhotoTime: cte.driverPhotoTime };
+  var antes = { status: cte.status, entregueEm: cte.entregueEm, statusUpdatedAt: cte.statusUpdatedAt, driverPhotoTime: cte.driverPhotoTime, recebedor: cte.recebedor, recebedorDoc: cte.recebedorDoc, entregaLat: cte.entregaLat, entregaLng: cte.entregaLng, hasAssinatura: cte.hasAssinatura };
   var now = new Date().toISOString();
   cte.status = 'Entregue';
   cte.entregueEm = now;
   cte.statusUpdatedAt = now;
   cte.driverPhotoTime = new Date().toLocaleTimeString('pt-BR', {hour:'2-digit',minute:'2-digit'});
   cte.hasDriverPhoto = true;
+  cte.recebedor = extra.recebedor || '';
+  cte.recebedorDoc = extra.recebedorDoc || '';
+  if (extra.lat != null) { cte.entregaLat = extra.lat; cte.entregaLng = extra.lng; }
+  if (extra.assinatura) cte.hasAssinatura = true;
   cte.eventos = cte.eventos || [];
-  var ev = { label:'Entrega confirmada pelo motorista ('+slots+' foto(s) de canhoto)', dhEvento: now, seq:'auto' };
+  var ev = { label:'Entrega confirmada pelo motorista ('+slots+' foto(s) de canhoto'+(extra.assinatura?' + assinatura':'')+')'+(extra.recebedor?' — recebido por '+extra.recebedor:''), dhEvento: now, seq:'auto' };
   cte.eventos.push(ev);
   persistLocal();
   showDeliverySending(true);
@@ -4337,7 +4417,8 @@ function confirmDelivery(chave) {
   comTimeout(savePhotosToCloud(chave, cte.driverPhotos || getDriverPhotosArr(cte)))
     .then(function(okFotos){
       if (!okFotos) throw new Error('FOTOS: ' + (lastPhotoSaveError || 'falha ao enviar as fotos'));
-      return comTimeout(CTES_COL().doc(chave).set(sanitizeCteForCloud(cte)));
+      var assin = extra.assinatura ? db.collection('cargotrack_assinaturas').doc(chave).set({ img: extra.assinatura, savedAt: now }) : Promise.resolve();
+      return comTimeout(assin.then(function(){ return CTES_COL().doc(chave).set(sanitizeCteForCloud(cte)); }));
     })
     .then(function(){
       markEventoPending(chave, ev);
@@ -4690,7 +4771,7 @@ function openFullRoute() {
   var driverId = currentUser.driverId;
   var pending = store.ctes.filter(function(c){
     return c.driverId === driverId && c.status !== 'Entregue' && c.status !== 'Devolvido';
-  }).sort(function(a,b){ return (a.routeOrder||999)-(b.routeOrder||999); });
+  }).sort(function(a,b){ return (a.routeOrder!=null?a.routeOrder:999)-(b.routeOrder!=null?b.routeOrder:999); });
 
   if (!pending.length) { alert('Nenhuma entrega pendente para roteirizar.'); return; }
 
@@ -5080,6 +5161,722 @@ function exportarSoMotoristas() {
   if (el) { el.textContent = '✓ Arquivo exportado! Envie para o motorista via WhatsApp.'; }
 }
 
+
+
+// ═══════════════════════════════════════════════════════
+// ROTA INTELIGENTE — funções no estilo do Spoke
+// (otimização pelas ruas, mapa, previsão de chegada, endereços salvos,
+//  comprovante completo, acompanhamento ao vivo e aviso ao cliente)
+// ═══════════════════════════════════════════════════════
+var ROTA_ASSIGNABLE = ['Manifestado','Coletado','Em trânsito','Saiu para entrega','No depot','Tentativa de entrega'];
+var ROTA_MOTIVOS = ['Cliente ausente','Endereço não localizado','Recusado pelo cliente','Estabelecimento fechado','Mercadoria avariada','Sem tempo hábil','Outro'];
+function rotaCfg() {
+  if (!store.rotaCfg) store.rotaCfg = { base:{ endereco:'', lat:null, lng:null }, saida:'08:00', svc:10, voltar:true };
+  return store.rotaCfg;
+}
+function rEsc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function rNorm(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\s+/g,' ').trim(); }
+function rPad(n) { return String(n).padStart(2,'0'); }
+function rHHMM(min) { min = Math.round(min); min = ((min % 1440) + 1440) % 1440; return rPad(Math.floor(min/60)) + ':' + rPad(min % 60); }
+function rMinDe(hhmm) { var p = String(hhmm || '').split(':'); return p.length < 2 ? null : (+p[0]) * 60 + (+p[1]); }
+function rAgoraMin() { var d = new Date(); return d.getHours() * 60 + d.getMinutes() + d.getSeconds() / 60; }
+function rHav(a, b) { var R = 6371e3, r = Math.PI/180, dl = (b.lat-a.lat)*r, dg = (b.lng-a.lng)*r;
+  var x = Math.sin(dl/2)*Math.sin(dl/2) + Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dg/2)*Math.sin(dg/2); return 2*R*Math.asin(Math.sqrt(x)); }
+function rSleep(ms) { return new Promise(function(r){ setTimeout(r, ms); }); }
+function rToast(msg, ms) {
+  var t = document.getElementById('rota-toast');
+  if (!t) { t = document.createElement('div'); t.id = 'rota-toast'; document.body.appendChild(t); }
+  t.textContent = msg; t.style.display = 'block';
+  clearTimeout(rToast._t); rToast._t = setTimeout(function(){ t.style.display = 'none'; }, ms || 3500);
+}
+function rBusy(msg) {
+  var b = document.getElementById('rota-busy');
+  if (!b) { b = document.createElement('div'); b.id = 'rota-busy'; b.innerHTML = '<div><div class="rota-spin"></div><p></p></div>'; document.body.appendChild(b); }
+  if (msg) { b.querySelector('p').textContent = msg; b.style.display = 'flex'; } else b.style.display = 'none';
+}
+function rCte(chave) { return store.ctes.find(function(c){ return c.chave === chave; }); }
+function rDriver(id) { return store.users.find(function(u){ return u.role === 'driver' && u.driverId === id; }); }
+function rFeito(c) { return c.status === 'Entregue' || c.status === 'Devolvido'; }
+function rPendentesDo(driverId) {
+  return store.ctes.filter(function(c){ return c.driverId === driverId && ROTA_ASSIGNABLE.includes(c.status); })
+    .sort(function(a,b){ return (a.routeOrder != null ? a.routeOrder : 999) - (b.routeOrder != null ? b.routeOrder : 999); });
+}
+
+// ─── Endereços salvos (coleção cargotrack_enderecos) ───
+var enderecosLivro = {};
+var livroUnsub = null;
+function livroId(k) { var h = 5381; for (var i = 0; i < k.length; i++) h = ((h << 5) + h + k.charCodeAt(i)) >>> 0; return h.toString(36) + '_' + k.replace(/[^a-z0-9]/g,'').slice(0,60); }
+function addrKeyCte(c) { return rNorm((c.destEndereco || '') + '|' + String(c.destCep || '').replace(/\D/g,'')); }
+function ensureLivro() {
+  if (livroUnsub || !cloudReady) return;
+  livroUnsub = db.collection('cargotrack_enderecos').onSnapshot(function(q){
+    var o = {}; q.forEach(function(d){ var v = d.data(); if (v && v.k) o[v.k] = v; });
+    enderecosLivro = o;
+  }, function(e){ console.warn('Endereços salvos indisponíveis:', e); });
+}
+function cteTemGeo(c) { return c && c.geoLat != null && c.geoKey === addrKeyCte(c); }
+function aplicarLivro(c) {
+  var e = enderecosLivro[addrKeyCte(c)]; if (!e) return false;
+  var mudou = false;
+  if (e.fone && !c.destFone) { c.destFone = e.fone; mudou = true; }
+  if ((e.obsFixa || '') !== (c.obsFixa || '')) { c.obsFixa = e.obsFixa || ''; mudou = true; }
+  if (e.lat != null && !cteTemGeo(c)) { c.geoLat = e.lat; c.geoLng = e.lng; c.geoQ = e.q === 'manual' ? 'manual' : (e.q === 'aprox' ? 'aprox' : 'salvo'); c.geoKey = addrKeyCte(c); mudou = true; }
+  if (mudou) markCteDirty(c.chave);
+  return e.lat != null;
+}
+function salvarLivro(c, extra) {
+  if (!cloudReady || !c.destEndereco) return;
+  var k = addrKeyCte(c), old = enderecosLivro[k] || {};
+  var e = Object.assign({}, old, {
+    k: k, nome: c.destNome || old.nome || '', cnpj: c.destCnpj || old.cnpj || '', endereco: c.destEndereco || '', cep: c.destCep || '',
+    fone: c.destFone || old.fone || '', obsFixa: old.obsFixa || '',
+    lat: cteTemGeo(c) ? c.geoLat : (old.lat != null ? old.lat : null), lng: cteTemGeo(c) ? c.geoLng : (old.lng != null ? old.lng : null),
+    q: cteTemGeo(c) ? (c.geoQ === 'salvo' ? (old.q || 'ok') : c.geoQ) : (old.q || ''), atualizado: new Date().toISOString()
+  }, extra || {});
+  enderecosLivro[k] = e;
+  db.collection('cargotrack_enderecos').doc(livroId(k)).set(e).catch(function(err){ console.error('Erro ao salvar endereço:', err); });
+}
+
+// ─── Geocodificação (OpenStreetMap / Nominatim) ───
+var rLastGeo = 0;
+async function rNominatim(params) {
+  var dt = Date.now() - rLastGeo; if (dt < 1150) await rSleep(1150 - dt); rLastGeo = Date.now();
+  var url = 'https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=br&accept-language=pt-BR&' + new URLSearchParams(params);
+  var r = await fetch(url, { headers: { 'Accept':'application/json' } });
+  var j = await r.json(); return j && j[0] ? j[0] : null;
+}
+var R_GROSSO = ['city','town','village','municipality','state','postcode','suburb','neighbourhood','quarter','county','region','country','administrative'];
+async function geocodeCte(c) {
+  var tries = [], cep = String(c.destCep || '').replace(/\D/g,'');
+  var mun = c.destMun || String(c.destino || '').split('/')[0], uf = c.destUF || String(c.destino || '').split('/')[1] || '';
+  if (c.destLogr && mun) tries.push({ street: [c.destNumero, c.destLogr].filter(Boolean).join(' '), city: mun, state: uf, country: 'Brasil' });
+  var partes = String(c.destEndereco || '').split(',').map(function(s){ return s.trim(); }).filter(Boolean);
+  if (partes.length >= 6) partes.splice(2, 1); // tira o complemento (casa, sala, galpão...)
+  if (partes.length) tries.push({ q: partes.join(', ') });
+  if (cep.length === 8) tries.push({ postalcode: cep.slice(0,5) + '-' + cep.slice(5), country: 'Brasil' });
+  if (mun) tries.push({ city: mun, state: uf, country: 'Brasil' });
+  for (var i = 0; i < tries.length; i++) {
+    try {
+      var r = await rNominatim(tries[i]);
+      if (r) { var t = r.addresstype || r.type; return { lat: +r.lat, lng: +r.lon, q: (i < 2 && R_GROSSO.indexOf(t) < 0) ? 'ok' : 'aprox' }; }
+    } catch(e) {}
+  }
+  return null;
+}
+// Os resultados ficam guardados por chave: enquanto a busca roda, a sincronização com a
+// nuvem pode trocar os objetos de store.ctes, e a localização não pode se perder.
+var rGeoRes = {};
+function rReaplicarGeo(chaves) {
+  return chaves.map(function(ch){ var c = rCte(ch), g = rGeoRes[ch];
+    if (c && g && !cteTemGeo(c) && g.key === addrKeyCte(c)) { c.geoLat = g.lat; c.geoLng = g.lng; c.geoQ = g.q; c.geoKey = g.key; markCteDirty(ch); }
+    return c; }).filter(Boolean);
+}
+async function rLocalizar(lista) {
+  var falhas = 0, conhecidos = 0, n = 0, chaves = lista.map(function(c){ return c.chave; });
+  var pend = lista.filter(function(c){ return !cteTemGeo(c); }).map(function(c){ return c.chave; });
+  for (var i = 0; i < pend.length; i++) {
+    var c = rCte(pend[i]); if (!c || cteTemGeo(c)) continue;
+    if (aplicarLivro(c)) { conhecidos++; continue; }
+    rBusy('Localizando endereços… ' + (++n) + ' de ' + pend.length);
+    var g = await geocodeCte(c);
+    c = rCte(pend[i]); if (!c) continue;
+    if (g) { rGeoRes[c.chave] = { lat: g.lat, lng: g.lng, q: g.q, key: addrKeyCte(c) }; c.geoLat = g.lat; c.geoLng = g.lng; c.geoQ = g.q; c.geoKey = addrKeyCte(c); markCteDirty(c.chave); salvarLivro(c); }
+    else falhas++;
+  }
+  rReaplicarGeo(chaves).forEach(function(c){ aplicarLivro(c); });
+  save();
+  return { falhas: falhas, conhecidos: conhecidos };
+}
+async function rLocalizarBase() {
+  var cfg = rotaCfg(), inp = document.getElementById('rota-base');
+  var txt = inp ? inp.value.trim() : cfg.base.endereco;
+  if (!txt) { alert('Digite o endereço de saída (base).'); return false; }
+  rBusy('Localizando a base…');
+  try { var r = await rNominatim({ q: txt }); if (!r) { rBusy(); alert('Base não encontrada. Tente com rua, número e cidade.'); return false; }
+    cfg.base = { endereco: txt, lat: +r.lat, lng: +r.lon }; save(); rBusy(); rotaPosRender(); return true;
+  } catch(e) { rBusy(); alert('Sem conexão com o serviço de mapas.'); return false; }
+}
+
+// ─── Distâncias pelas ruas (OSRM) ───
+async function rMatriz(pts) {
+  function aprox() { var dist = pts.map(function(a){ return pts.map(function(b){ return rHav(a,b) * 1.35; }); }); return { dist: dist, dur: dist.map(function(r){ return r.map(function(v){ return v / 8.33; }); }), fonte: 'aprox' }; }
+  if (pts.length > 100) return aprox();
+  try {
+    var c = pts.map(function(p){ return (+p.lng).toFixed(6) + ',' + (+p.lat).toFixed(6); }).join(';');
+    var j = await (await fetch('https://router.project-osrm.org/table/v1/driving/' + c + '?annotations=duration,distance')).json();
+    if (j.code !== 'Ok') throw 0;
+    var f = aprox();
+    return { dur: j.durations.map(function(r,i){ return r.map(function(v,k){ return v == null ? f.dur[i][k] : v; }); }),
+             dist: j.distances.map(function(r,i){ return r.map(function(v,k){ return v == null ? f.dist[i][k] : v; }); }), fonte: 'ruas' };
+  } catch(e) { return aprox(); }
+}
+var rGeomCache = {};
+async function rGeometria(pts) {
+  if (pts.length < 2 || pts.length > 90) return null;
+  var c = pts.map(function(p){ return (+p.lng).toFixed(5) + ',' + (+p.lat).toFixed(5); }).join(';');
+  if (rGeomCache[c]) return rGeomCache[c];
+  try { var j = await (await fetch('https://router.project-osrm.org/route/v1/driving/' + c + '?overview=full&geometries=geojson')).json();
+    if (j.code === 'Ok') return rGeomCache[c] = j.routes[0].geometry.coordinates.map(function(x){ return [x[1], x[0]]; });
+  } catch(e) {}
+  return null;
+}
+
+/*OTIM*/
+// Otimizador: inserção mais barata + melhorias (realocação e 2-opt) + divisão entre veículos.
+// D: matriz de tempos (s). Índice 0 = partida. fim = índice do ponto final (ou null).
+// jan[n] = prazo em segundos desde a partida; prio[n] = parada obrigatória (vai cedo).
+function rotaOtimizar(o) {
+  var D = o.D, nv = o.nv, svc = o.svc || 0, fim = o.fim, jan = o.jan || {}, prio = o.prio || {}, bal = o.bal == null ? 1 : o.bal;
+  var nos = o.nos.slice();
+  function cost(r) {
+    if (!r.length) return 0;
+    var t = 0, pen = 0, prev = 0;
+    for (var i = 0; i < r.length; i++) { var v = r[i]; t += D[prev][v];
+      if (jan[v] != null && t > jan[v]) pen += (t - jan[v]) * 4;
+      if (prio[v]) pen += t * 2;
+      t += svc; prev = v; }
+    if (fim != null) t += D[prev][fim];
+    return t + pen;
+  }
+  function obj(rs) { var cs = rs.map(cost), s = 0; cs.forEach(function(x){ s += x; }); return s + bal * (Math.max.apply(null, cs) - Math.min.apply(null, cs)); }
+  function ins(r, v) { var best = null, bc = Infinity;
+    for (var i = 0; i <= r.length; i++) { var t = r.slice(0,i).concat(v, r.slice(i)), c = cost(t); if (c < bc) { bc = c; best = t; } } return best; }
+  function improve(r) {
+    var best = r.slice(), bc = cost(best), imp = true, it = 0;
+    while (imp && it++ < 60) {
+      imp = false;
+      for (var i = 0; i < best.length; i++) { var v = best[i], base = best.slice(0,i).concat(best.slice(i+1));
+        for (var j = 0; j <= base.length; j++) { if (j === i) continue; var t = base.slice(0,j).concat(v, base.slice(j)), c = cost(t); if (c < bc - 1e-6) { best = t; bc = c; imp = true; break; } } }
+      for (var a = 0; a < best.length - 1; a++) for (var k = a + 1; k < best.length; k++) {
+        var t2 = best.slice(0,a).concat(best.slice(a,k+1).reverse(), best.slice(k+1)), c2 = cost(t2);
+        if (c2 < bc - 1e-6) { best = t2; bc = c2; imp = true; } }
+    }
+    return best;
+  }
+  function far(v) { return D[0][v] + (fim != null ? D[v][fim] : 0); }
+  function quick(vs) { return vs.slice().sort(function(a,b){ return far(b) - far(a); }).reduce(function(r,v){ return ins(r,v); }, []); }
+  if (!nos.length) return Array.from({ length: nv }, function(){ return []; });
+  if (nv === 1) return [improve(quick(nos))];
+  var co = o.coords, by = co[0][0], bx = co[0][1], kx = Math.cos(by * Math.PI / 180);
+  function ang(v) { return Math.atan2(co[v][0] - by, (co[v][1] - bx) * kx); }
+  var ord = nos.slice().sort(function(a,b){ return ang(a) - ang(b); });
+  function split(s) { var rot = ord.slice(s).concat(ord.slice(0,s)), out = Array.from({ length: nv }, function(){ return []; });
+    rot.forEach(function(v, i){ out[Math.min(nv-1, Math.floor(i * nv / rot.length))].push(v); }); return out; }
+  var nS = Math.min(ord.length, 40), bestP = null, bo = Infinity;
+  for (var s = 0; s < nS; s++) { var p = split(Math.floor(s * ord.length / nS)), ob = obj(p.map(quick)); if (ob < bo) { bo = ob; bestP = p; } }
+  var routes = bestP.map(function(p){ return improve(quick(p)); });
+  for (var pass = 0; pass < 4; pass++) {
+    var moved = false;
+    for (var a2 = 0; a2 < nv; a2++) for (var x = 0; x < routes[a2].length; x++) {
+      var v = routes[a2][x];
+      for (var b = 0; b < nv; b++) { if (b === a2) continue;
+        var t = routes.slice(); t[a2] = improve(routes[a2].filter(function(n){ return n !== v; })); t[b] = improve(ins(routes[b], v));
+        if (obj(t) < obj(routes) - 1) { routes = t; moved = true; x--; break; } }
+    }
+    if (!moved) break;
+  }
+  return routes;
+}
+/*ENDOTIM*/
+
+// Aplica o resultado: ordem, tempo de cada trecho e previsão planejada
+function rAplicarRota(driverId, chavesOrdem, D, idxDe, t0min, cfg, fimIdx) {
+  var prev = 0, t = 0, km = 0;
+  chavesOrdem.forEach(function(ch, i) {
+    var c = rCte(ch); if (!c) return;
+    var leg = D.dur[prev][idxDe[ch]];
+    t += leg; km += D.dist[prev][idxDe[ch]];
+    c.routeOrder = i; c.legSec = Math.round(leg); c.etaPlan = rHHMM(t0min + t / 60);
+    t += (+cfg.svc || 0) * 60; prev = idxDe[ch];
+    markCteDirty(ch);
+  });
+  if (fimIdx != null && chavesOrdem.length) { t += D.dur[prev][fimIdx]; km += D.dist[prev][fimIdx]; }
+  store.rotaResumo = store.rotaResumo || {};
+  store.rotaResumo[driverId] = { km: Math.round(km / 100) / 10, min: Math.round(t / 60), fim: rHHMM(t0min + t / 60), em: new Date().toISOString(), fonte: D.fonte };
+}
+
+// Otimiza (e opcionalmente divide) as entregas pendentes de um ou mais motoristas
+async function rOtimizar(driverIds, extras) {
+  var cfg = rotaCfg();
+  if (cfg.base.lat == null) { if (!(await rLocalizarBase())) return false; }
+  var lista = [];
+  driverIds.forEach(function(id){ lista = lista.concat(rPendentesDo(id)); });
+  (extras || []).forEach(function(c){ if (lista.indexOf(c) < 0) lista.push(c); });
+  if (!lista.length) { alert('Nenhuma entrega pendente para otimizar.'); return false; }
+  var chavesLista = lista.map(function(c){ return c.chave; });
+  var r = await rLocalizar(lista);
+  lista = rReaplicarGeo(chavesLista);
+  var comGeo = lista.filter(cteTemGeo), semGeo = lista.filter(function(c){ return !cteTemGeo(c); });
+  if (!comGeo.length) { rBusy(); alert('Nenhum endereço foi localizado. Corrija os endereços e tente de novo.'); return false; }
+  rBusy('Calculando distâncias pelas ruas…');
+  var pts = [{ lat: cfg.base.lat, lng: cfg.base.lng }].concat(comGeo.map(function(c){ return { lat: c.geoLat, lng: c.geoLng }; }));
+  var M = await rMatriz(pts), idxDe = {}, nos = [], jan = {}, prio = {};
+  var t0 = rMinDe(cfg.saida) || 480;
+  comGeo.forEach(function(c, i){ idxDe[c.chave] = i + 1; nos.push(i + 1);
+    var jm = rMinDe(c.janelaAte); if (jm != null) jan[i + 1] = (jm - t0) * 60;
+    if (c.prioridade) prio[i + 1] = true; });
+  rBusy('Montando a melhor rota…'); await rSleep(30);
+  rReaplicarGeo(chavesLista);
+  var semGeoCh = semGeo.map(function(c){ return c.chave; });
+  var rs = rotaOtimizar({ D: M.dur, nos: nos, nv: driverIds.length, svc: (+cfg.svc || 0) * 60, fim: cfg.voltar ? 0 : null, jan: jan, prio: prio, coords: pts.map(function(p){ return [p.lat, p.lng]; }) });
+  var inv = {}; Object.keys(idxDe).forEach(function(k){ inv[idxDe[k]] = k; });
+  var dataSaida = new Date().toISOString();
+  driverIds.forEach(function(id, i) {
+    var d = rDriver(id), chaves = rs[i].map(function(n){ return inv[n]; });
+    chaves.forEach(function(ch){ var c = rCte(ch);
+      if (c.driverId !== id) { if (!c.driverId) c.statusAntesAtribuir = c.status; c.driverId = id; c.driverName = d ? d.name : ''; c.dataSaida = c.dataSaida || dataSaida; if (c.status !== 'Tentativa de entrega') c.status = 'Saiu para entrega'; } });
+    rAplicarRota(id, chaves, M, idxDe, t0, cfg, cfg.voltar ? 0 : null);
+    var nxt = chaves.length;
+    semGeoCh.map(rCte).filter(function(c){ return c && c.driverId === id; }).forEach(function(c){ c.routeOrder = nxt++; c.legSec = null; c.etaPlan = ''; markCteDirty(c.chave); });
+  });
+  // Sem localização e ainda sem motorista: ficam com o primeiro motorista, no fim da rota
+  semGeoCh.map(rCte).filter(function(c){ return c && !c.driverId; }).forEach(function(c){ var id = driverIds[0], d = rDriver(id);
+    c.statusAntesAtribuir = c.status; c.driverId = id; c.driverName = d ? d.name : ''; c.dataSaida = c.dataSaida || dataSaida; c.status = 'Saiu para entrega';
+    c.routeOrder = rPendentesDo(id).length; c.legSec = null; c.etaPlan = ''; markCteDirty(c.chave); });
+  save(); rBusy();
+  rToast((M.fonte === 'ruas' ? 'Rota otimizada pelas ruas.' : 'Rota otimizada por distância aproximada (serviço de ruas fora do ar agora).')
+    + (r.conhecidos ? ' ' + r.conhecidos + ' endereço(s) já salvo(s).' : '')
+    + (semGeo.length ? ' ' + semGeo.length + ' sem localização foram para o fim: marque no mapa.' : ''), 6000);
+  return true;
+}
+function rotaOtimizarMotorista() {
+  var id = parseInt((document.getElementById('route-driver-sel') || {}).value || '0');
+  if (!id) { alert('Selecione um motorista.'); return; }
+  rOtimizar([id]).then(function(ok){ if (ok) { renderRouteOrder(); renderAssignList(); } });
+}
+function rotaDividir() {
+  var ids = Array.prototype.map.call(document.querySelectorAll('#rota-div-drivers input:checked'), function(i){ return parseInt(i.value); });
+  if (ids.length < 1) { alert('Marque os motoristas que vão rodar hoje.'); return; }
+  var extras = Array.prototype.map.call(document.querySelectorAll('#assign-cte-list input[type=checkbox]:checked'), function(cb){ return rCte(cb.value); }).filter(Boolean);
+  var dsIn = (document.getElementById('assign-data-saida') || {}).value;
+  if (dsIn) extras.forEach(function(c){ c.dataSaida = new Date(dsIn).toISOString(); });
+  if (!extras.length && !confirm('Nenhum CT-e novo marcado na lista. Reotimizar e redividir só as entregas que esses motoristas já têm?')) return;
+  rOtimizar(ids, extras).then(function(ok){ if (ok) { renderDriversTab(); var sel = document.getElementById('route-driver-sel'); if (sel && !sel.value) { sel.value = String(ids[0]); } renderRouteOrder(); } });
+}
+
+// ─── Previsão de chegada ao vivo ───
+function rEtas(driverId) {
+  var cfg = rotaCfg(), pend = rPendentesDo(driverId).filter(function(c){ return c.status !== 'Tentativa de entrega' || true; });
+  var agora = rAgoraMin(), saida = rMinDe(cfg.saida) || 480, t = Math.max(agora, saida), out = {}, ultimo = null;
+  pend.forEach(function(c, i) {
+    var leg = c.legSec;
+    if (leg == null && cteTemGeo(c)) { var de = ultimo || (cfg.base.lat != null ? { lat: cfg.base.lat, lng: cfg.base.lng } : null); if (de) leg = rHav(de, { lat: c.geoLat, lng: c.geoLng }) * 1.35 / 8.33; }
+    if (leg == null) return;
+    t += leg / 60; out[c.chave] = rHHMM(t); t += (+cfg.svc || 0);
+    if (cteTemGeo(c)) ultimo = { lat: c.geoLat, lng: c.geoLng };
+  });
+  if (pend.length && cfg.voltar && ultimo && cfg.base.lat != null) t += rHav(ultimo, { lat: cfg.base.lat, lng: cfg.base.lng }) * 1.35 / 8.33 / 60;
+  out._fim = pend.length ? rHHMM(t) : '';
+  return out;
+}
+
+// ─── ADMIN: painel de rota, mapa e acompanhamento ao vivo ───
+var rotaMap = null, rotaLayer = null, rotaVivoLayer = null, rotaPinFor = null, rotaFitKey = '', posicoes = {}, posUnsub = null;
+function rIcone(txt, cor, forma) {
+  return L.divIcon({ className: '', html: '<div class="rota-mk ' + (forma || '') + '" style="background:' + cor + '">' + rEsc(txt) + '</div>', iconSize: [28,28], iconAnchor: [14,14] });
+}
+function ensurePosicoes() {
+  if (posUnsub || !cloudReady) return;
+  posUnsub = db.collection('cargotrack_posicoes').onSnapshot(function(q){
+    var o = {}; q.forEach(function(d){ o[d.id] = d.data(); }); posicoes = o;
+    if (document.getElementById('rota-vivo')) { rotaRenderVivo(); rotaDesenharVivo(); }
+  }, function(e){ console.warn('Posições indisponíveis:', e); });
+}
+function rotaPosRender() {
+  ensureLivro(); ensurePosicoes();
+  var cfg = rotaCfg();
+  var bi = document.getElementById('rota-base'); if (bi && document.activeElement !== bi) bi.value = cfg.base.endereco || '';
+  var bs = document.getElementById('rota-base-st'); if (bs) bs.textContent = cfg.base.lat != null ? 'Base localizada' : 'Base ainda não localizada';
+  var si = document.getElementById('rota-saida'); if (si) si.value = cfg.saida || '08:00';
+  var sv = document.getElementById('rota-svc'); if (sv) sv.value = cfg.svc != null ? cfg.svc : 10;
+  var vo = document.getElementById('rota-volta'); if (vo) vo.value = cfg.voltar ? '1' : '0';
+  var driverId = parseInt((document.getElementById('route-driver-sel') || {}).value || '0');
+  var res = document.getElementById('rota-resumo'), rr = driverId && store.rotaResumo && store.rotaResumo[driverId];
+  var pend = driverId ? rPendentesDo(driverId) : [];
+  if (res) {
+    var etas = driverId ? rEtas(driverId) : {};
+    res.innerHTML = driverId && pend.length
+      ? (rr ? '<b>' + rr.km + ' km</b> · <b>' + Math.floor(rr.min/60) + 'h' + rPad(rr.min % 60) + '</b> de rota' + (rr.fonte === 'aprox' ? ' (aprox.)' : '') + ' · ' : '')
+        + 'término previsto <b>~' + (etas._fim || '--') + '</b>'
+        + (pend.filter(function(c){ return !cteTemGeo(c); }).length ? ' · <span style="color:var(--accent)">' + pend.filter(function(c){ return !cteTemGeo(c); }).length + ' sem localização</span>' : '')
+      : '';
+  }
+  rotaDecorarLista(driverId);
+  rotaDesenharMapa(driverId);
+  rotaRenderVivo();
+}
+function rotaDecorarLista(driverId) {
+  if (!driverId) return;
+  var etas = rEtas(driverId);
+  document.querySelectorAll('#route-order-list .assign-row').forEach(function(row) {
+    var c = rCte(row.dataset.chave); if (!c) return;
+    var old = row.querySelector('.rota-extra'); if (old) old.remove();
+    var ex = document.createElement('div'); ex.className = 'rota-extra';
+    var geo = cteTemGeo(c) ? (c.geoQ === 'manual' ? '<span class="rota-tag ok">marcado no mapa</span>' : c.geoQ === 'aprox' ? '<span class="rota-tag apx">local aproximado</span>' : c.geoQ === 'salvo' ? '<span class="rota-tag ok">endereço salvo</span>' : '<span class="rota-tag ok">localizado</span>') : '<span class="rota-tag bad">sem localização</span>';
+    ex.innerHTML = (etas[c.chave] ? '<span class="rota-eta">chega ~' + etas[c.chave] + '</span>' : '') + geo
+      + (c.ocorrencia ? '<span class="rota-tag bad">' + rEsc(c.ocorrencia.motivo) + '</span>' : '')
+      + '<label class="rota-chk"><input type="checkbox" data-r="prio"' + (c.prioridade ? ' checked' : '') + '> Parada obrigatória</label>'
+      + '<label class="rota-chk">Receber até <input type="time" data-r="jan" value="' + rEsc(c.janelaAte || '') + '"></label>'
+      + '<button class="btn-sm" data-r="pin">📍 Marcar no mapa</button>'
+      + '<button class="btn-sm" data-r="wa">💬 Avisar cliente</button>';
+    ex.querySelector('[data-r=prio]').onchange = function(e){ c.prioridade = e.target.checked; markCteDirty(c.chave); save(); };
+    ex.querySelector('[data-r=jan]').onchange = function(e){ c.janelaAte = e.target.value; markCteDirty(c.chave); save(); };
+    ex.querySelector('[data-r=pin]').onclick = function(){ rotaPinFor = c.chave; if (rotaMap) { rotaMap.getContainer().style.cursor = 'crosshair'; rotaMap.getContainer().scrollIntoView({ behavior:'smooth', block:'center' }); } rToast('Clique no mapa no local exato da entrega.', 5000); };
+    ex.querySelector('[data-r=wa]').onclick = function(){ rotaAvisarCliente(c.chave); };
+    row.appendChild(ex);
+  });
+}
+function rotaInitMapa() {
+  var el = document.getElementById('rota-map');
+  if (!el || typeof L === 'undefined') return false;
+  if (rotaMap && rotaMap.getContainer() === el) { rotaMap.invalidateSize(); return true; }
+  rotaMap = L.map(el).setView([-23.53, -46.9], 10);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(rotaMap);
+  rotaLayer = L.layerGroup().addTo(rotaMap); rotaVivoLayer = L.layerGroup().addTo(rotaMap);
+  rotaMap.on('click', function(e) {
+    if (!rotaPinFor) return;
+    var c = rCte(rotaPinFor); rotaPinFor = null; rotaMap.getContainer().style.cursor = '';
+    if (!c) return;
+    c.geoLat = e.latlng.lat; c.geoLng = e.latlng.lng; c.geoQ = 'manual'; c.geoKey = addrKeyCte(c); c.legSec = null;
+    markCteDirty(c.chave); salvarLivro(c); save(); rotaPosRender(); rToast('Local marcado e salvo para as próximas entregas nesse endereço.');
+  });
+  setTimeout(function(){ rotaMap.invalidateSize(); }, 80);
+  return true;
+}
+async function rotaDesenharMapa(driverId) {
+  if (!rotaInitMapa()) return;
+  rotaLayer.clearLayers();
+  var cfg = rotaCfg(), b = [], d = rDriver(driverId);
+  if (cfg.base.lat != null) { L.marker([cfg.base.lat, cfg.base.lng], { icon: rIcone('B', '#141416', 'base'), zIndexOffset: 1000 }).bindTooltip('Base: ' + rEsc(cfg.base.endereco)).addTo(rotaLayer); b.push([cfg.base.lat, cfg.base.lng]); }
+  if (driverId) {
+    var feitosHoje = store.ctes.filter(function(c){ return c.driverId === driverId && rFeito(c) && isToday(c.entregueEm || c.statusUpdatedAt) && cteTemGeo(c); });
+    feitosHoje.forEach(function(c){ L.marker([c.geoLat, c.geoLng], { icon: rIcone('✓', '#27ae60') }).bindTooltip(rEsc('#' + c.numero + ' ' + (c.destNome || '')) + ' — entregue').addTo(rotaLayer); b.push([c.geoLat, c.geoLng]); });
+    var pend = rPendentesDo(driverId), pts = cfg.base.lat != null ? [{ lat: cfg.base.lat, lng: cfg.base.lng }] : [];
+    pend.forEach(function(c, i) {
+      if (!cteTemGeo(c)) return;
+      var m = L.marker([c.geoLat, c.geoLng], { icon: rIcone(i + 1, c.prioridade ? '#d4880a' : '#E30613'), draggable: true })
+        .bindTooltip(rEsc((i + 1) + '. #' + c.numero + ' ' + (c.destNome || ''))).addTo(rotaLayer);
+      m.on('dragend', function(ev){ var ll = ev.target.getLatLng(); c.geoLat = ll.lat; c.geoLng = ll.lng; c.geoQ = 'manual'; c.geoKey = addrKeyCte(c); c.legSec = null; markCteDirty(c.chave); salvarLivro(c); save(); rotaPosRender(); rToast('Local corrigido e salvo.'); });
+      pts.push({ lat: c.geoLat, lng: c.geoLng }); b.push([c.geoLat, c.geoLng]);
+    });
+    if (cfg.voltar && cfg.base.lat != null && pts.length > 1) pts.push({ lat: cfg.base.lat, lng: cfg.base.lng });
+    if (pts.length > 1) {
+      var reta = L.polyline(pts.map(function(p){ return [p.lat, p.lng]; }), { color: '#E30613', weight: 3, opacity: .6, dashArray: '6 6' }).addTo(rotaLayer);
+      rGeometria(pts).then(function(g){ if (g && rotaLayer.hasLayer(reta)) { rotaLayer.removeLayer(reta); L.polyline(g, { color: '#E30613', weight: 5, opacity: .8 }).addTo(rotaLayer); } });
+    }
+  }
+  rotaDesenharVivo();
+  var key = driverId + ':' + b.length;
+  if (b.length && key !== rotaFitKey) { rotaMap.fitBounds(b, { padding: [30,30], maxZoom: 15 }); rotaFitKey = key; }
+}
+function rMinAtras(iso) { var m = Math.round((Date.now() - new Date(iso).getTime()) / 60000); return m < 1 ? 'agora' : m < 60 ? 'há ' + m + ' min' : 'há ' + Math.floor(m/60) + 'h' + rPad(m % 60); }
+function rotaDesenharVivo() {
+  if (!rotaVivoLayer) return;
+  rotaVivoLayer.clearLayers();
+  Object.keys(posicoes).forEach(function(id) {
+    var p = posicoes[id]; if (!p || p.lat == null || !isToday(p.at)) return;
+    L.marker([p.lat, p.lng], { icon: L.divIcon({ className: '', html: '<div class="rota-truck">🚚 ' + rEsc((p.name || 'Motorista').split(' ')[0]) + '</div>', iconSize: [90,26], iconAnchor: [45,13] }), zIndexOffset: 2000 })
+      .bindTooltip(rEsc(p.name || '') + ' · ' + rMinAtras(p.at)).addTo(rotaVivoLayer);
+  });
+}
+function rotaRenderVivo() {
+  var el = document.getElementById('rota-vivo'); if (!el) return;
+  var drivers = store.users.filter(function(u){ return u.role === 'driver'; });
+  var linhas = drivers.map(function(d) {
+    var hoje = store.ctes.filter(function(c){ return c.driverId === d.driverId && (ROTA_ASSIGNABLE.includes(c.status) || (rFeito(c) && isToday(c.entregueEm || c.statusUpdatedAt))); });
+    if (!hoje.length) return '';
+    var feitos = hoje.filter(rFeito).length, pend = rPendentesDo(d.driverId), prox = pend[0], etas = rEtas(d.driverId), p = posicoes[String(d.driverId)];
+    var vivo = p && isToday(p.at) ? '<span class="rota-tag ' + ((Date.now() - new Date(p.at)) < 15 * 60000 ? 'ok' : 'apx') + '">GPS ' + rMinAtras(p.at) + '</span>' : '<span class="rota-tag">sem GPS hoje</span>';
+    return '<div class="rota-vivo-row" data-d="' + d.driverId + '"><div><b>' + rEsc(d.name) + '</b> ' + vivo
+      + '<div class="rota-prog"><i style="width:' + Math.round(feitos / hoje.length * 100) + '%"></i></div>'
+      + '<span class="rota-mut">' + feitos + ' de ' + hoje.length + ' feitas' + (prox ? ' · próxima: #' + prox.numero + ' ' + rEsc(prox.destNome || prox.destino || '') + (etas[prox.chave] ? ' ~' + etas[prox.chave] : '') : ' · rota concluída') + (etas._fim ? ' · término ~' + etas._fim : '') + '</span></div></div>';
+  }).join('');
+  el.innerHTML = linhas ? '<div class="rota-sub">Ao vivo hoje</div>' + linhas : '<div class="rota-mut">Nenhum motorista com entregas hoje.</div>';
+  el.querySelectorAll('.rota-vivo-row').forEach(function(r){ r.onclick = function(){ var p = posicoes[r.dataset.d]; var sel = document.getElementById('route-driver-sel'); if (sel) { sel.value = r.dataset.d; renderRouteOrder(); } if (p && rotaMap) rotaMap.setView([p.lat, p.lng], 14); }; });
+}
+function rotaCfgChange() {
+  var cfg = rotaCfg();
+  cfg.saida = (document.getElementById('rota-saida') || {}).value || '08:00';
+  cfg.svc = Math.max(0, +((document.getElementById('rota-svc') || {}).value || 0));
+  cfg.voltar = ((document.getElementById('rota-volta') || {}).value || '1') === '1';
+  save(); rotaPosRender();
+}
+
+// ─── Aviso ao cliente (WhatsApp) e página pública de rastreio ───
+function rLinkRastreio(c) { return location.origin + location.pathname.replace(/[^/]*$/, '') + 'index.html?rastreio=' + encodeURIComponent(c.chave); }
+function rotaAvisarCliente(chave) {
+  var c = rCte(chave); if (!c) return;
+  var eta = c.driverId ? rEtas(c.driverId)[c.chave] : '';
+  var nf = (typeof fmtNFe === 'function' ? fmtNFe(c) : '');
+  var msg = 'Olá! Aqui é da SS Express Transportes. A entrega ' + (nf && nf !== '—' ? 'da ' + nf + ' ' : '') + 'para ' + (c.destNome || 'você')
+    + (c.status === 'Saiu para entrega' || c.status === 'Tentativa de entrega' ? ' saiu para entrega' : ' está programada')
+    + (eta ? ', com previsão de chegada por volta das ' + eta : '') + '. Acompanhe aqui: ' + rLinkRastreio(c);
+  var fone = String(c.destFone || '').replace(/\D/g,'');
+  if (fone && fone.length <= 11) fone = '55' + fone;
+  window.open('https://wa.me/' + (fone.length >= 12 ? fone : '') + '?text=' + encodeURIComponent(msg), '_blank');
+}
+function rotaPaginaRastreio(chave) {
+  var ov = document.createElement('div'); ov.id = 'rastreio-publico';
+  ov.innerHTML = '<div class="rp-box"><div class="rp-head"><img src="financeiro/logo-nome.svg" alt="SS Express" height="30"></div><div id="rp-body"><div class="rota-spin"></div><p style="text-align:center">Buscando sua entrega…</p></div></div>';
+  document.body.appendChild(ov);
+  function render(c) {
+    var body = document.getElementById('rp-body');
+    if (!c) { body.innerHTML = '<h2>Entrega não encontrada</h2><p>Confira o link recebido ou fale com a transportadora.</p>'; return; }
+    var nf = (typeof fmtNFe === 'function' ? fmtNFe(c) : ''), etas = c.driverId ? rEtas(c.driverId) : {}, eta = etas[c.chave] || c.etaPlan || '';
+    var antes = c.driverId ? rPendentesDo(c.driverId).filter(function(x){ return x.routeOrder != null && c.routeOrder != null && x.routeOrder < c.routeOrder; }).length : 0;
+    var st = c.status, html = '<div class="rp-num">' + (nf && nf !== '—' ? rEsc(nf) + ' · ' : '') + 'CT-e #' + rEsc(c.numero) + '</div><h2>' + rEsc(c.destNome || '') + '</h2>';
+    if (rFeito(c) && st === 'Entregue') html += '<div class="rp-st ok">Entregue</div><p>' + (c.entregueEm ? new Date(c.entregueEm).toLocaleString('pt-BR') : '') + (c.recebedor ? '<br>Recebido por ' + rEsc(c.recebedor) : '') + '</p>';
+    else if (st === 'Saiu para entrega') html += '<div class="rp-st">Saiu para entrega</div>' + (eta ? '<p class="rp-eta">Previsão de chegada: <b>~' + eta + '</b></p>' : '') + (antes ? '<p>Faltam ' + antes + ' entrega(s) antes da sua.</p>' : '<p>Você é a próxima parada.</p>');
+    else if (st === 'Tentativa de entrega') html += '<div class="rp-st bad">Tentativa de entrega</div><p>' + rEsc(c.ocorrencia ? c.ocorrencia.motivo : 'Não foi possível entregar.') + ' A transportadora vai entrar em contato.</p>';
+    else html += '<div class="rp-st">' + rEsc(st) + '</div><p>Assim que sair para entrega, a previsão aparece aqui.</p>';
+    html += '<p class="rota-mut">Atualizado ' + new Date().toLocaleTimeString('pt-BR', { hour:'2-digit', minute:'2-digit' }) + '</p>';
+    body.innerHTML = html;
+  }
+  if (!cloudReady) { render(null); return; }
+  CTES_COL().doc(chave).onSnapshot(function(doc){ var c = doc.exists ? doc.data() : null; if (c) { var i = store.ctes.findIndex(function(x){ return x.chave === c.chave; }); if (i > -1) store.ctes[i] = Object.assign(store.ctes[i], c); } render(c ? (rCte(c.chave) || c) : null); }, function(){ render(null); });
+  setInterval(function(){ var c = rCte(chave); if (c) render(c); }, 60000);
+}
+
+// ─── MOTORISTA: previsão, reotimizar, ocorrência, comprovante, GPS ───
+// Piloto: as funções novas no celular só valem para motoristas com "App novo" ligado
+function rotaAppNovo(u) { u = u || currentUser; if (!u) return false; var atual = store.users.find(function(x){ return x.role === 'driver' && x.driverId === u.driverId; }); return !!(atual || u).appNovo; }
+function rotaToggleAppNovo(driverId) {
+  var u = store.users.find(function(x){ return x.role === 'driver' && x.driverId === driverId; }); if (!u) return;
+  u.appNovo = !u.appNovo; save(); renderDriversTable();
+  rToast(u.name + (u.appNovo ? ' agora usa o app novo (previsão, assinatura, ocorrência, GPS).' : ' voltou para o app de sempre.'));
+}
+function rotaDecorarMotorista() {
+  if (!currentUser || currentUser.role !== 'driver' || !rotaAppNovo()) { var velho = document.getElementById('rota-drv-info'); if (velho) velho.remove(); return; }
+  var id = currentUser.driverId, etas = rEtas(id), pend = rPendentesDo(id);
+  var bar = document.getElementById('route-bar');
+  if (bar) {
+    var info = document.getElementById('rota-drv-info');
+    if (!info) { info = document.createElement('div'); info.id = 'rota-drv-info'; bar.appendChild(info); }
+    info.innerHTML = (pend.length ? '<span>Término previsto <b>~' + (etas._fim || '--') + '</b></span>' : '<span>Rota concluída</span>')
+      + (pend.length > 1 ? '<button class="btn-route-all" onclick="rotaReotimizarAqui()">⚡ Reotimizar daqui</button>' : '')
+      + '<span class="rota-gps" id="rota-gps-st">' + rGpsTxt + '</span>';
+  }
+  pend.forEach(function(c) {
+    var card = document.getElementById('card-' + c.chave); if (!card || card.querySelector('.rota-drv-extra')) return;
+    var ex = document.createElement('div'); ex.className = 'rota-drv-extra';
+    ex.innerHTML = (etas[c.chave] ? '<span class="rota-eta">Previsão ~' + etas[c.chave] + '</span>' : '')
+      + (c.prioridade ? '<span class="rota-tag apx">Parada obrigatória</span>' : '')
+      + (c.janelaAte ? '<span class="rota-tag apx">Receber até ' + rEsc(c.janelaAte) + '</span>' : '')
+      + (c.ocorrencia ? '<span class="rota-tag bad">Tentativa: ' + rEsc(c.ocorrencia.motivo) + '</span>' : '')
+      + (c.obsFixa ? '<div class="rota-obs">' + rEsc(c.obsFixa) + '</div>' : '');
+    var dest = card.querySelector('.cte-card-dest'); if (dest) dest.insertAdjacentElement('afterend', ex);
+    var acts = card.querySelector('.cte-card-actions');
+    if (acts && !acts.querySelector('.rota-btns')) {
+      var bt = document.createElement('div'); bt.className = 'rota-btns';
+      bt.innerHTML = '<button class="btn-rota-wa">💬 Avisar cliente</button><button class="btn-rota-oc">Não entregue</button>';
+      bt.querySelector('.btn-rota-wa').onclick = function(){ rotaAvisarCliente(c.chave); };
+      bt.querySelector('.btn-rota-oc').onclick = function(){ rotaAbrirOcorrencia(c.chave); };
+      acts.appendChild(bt);
+    }
+  });
+}
+async function rotaReotimizarAqui() {
+  var id = currentUser.driverId, cfg = rotaCfg();
+  var pend = rPendentesDo(id), comGeo = pend.filter(cteTemGeo);
+  if (comGeo.length < 2) { alert('Precisa de pelo menos 2 entregas com localização para reotimizar.'); return; }
+  if (!confirm('Recalcular a ordem das ' + comGeo.length + ' entregas que faltam, a partir de onde você está agora?')) return;
+  rBusy('Pegando sua localização…');
+  var pos = await rPosicaoAtual();
+  if (!pos) { rBusy(); alert('Não consegui pegar sua localização. Ative o GPS e permita a localização para o app.'); return; }
+  rBusy('Calculando a melhor ordem…');
+  var pts = [pos].concat(comGeo.map(function(c){ return { lat: c.geoLat, lng: c.geoLng }; }));
+  var fim = null; if (cfg.voltar && cfg.base.lat != null) { pts.push({ lat: cfg.base.lat, lng: cfg.base.lng }); fim = pts.length - 1; }
+  var M = await rMatriz(pts), idxDe = {}, nos = [], jan = {}, prio = {}, t0 = rAgoraMin();
+  comGeo.forEach(function(c, i){ idxDe[c.chave] = i + 1; nos.push(i + 1); var jm = rMinDe(c.janelaAte); if (jm != null) jan[i+1] = (jm - t0) * 60; if (c.prioridade) prio[i+1] = true; });
+  var r = rotaOtimizar({ D: M.dur, nos: nos, nv: 1, svc: (+cfg.svc || 0) * 60, fim: fim, jan: jan, prio: prio, coords: pts.map(function(p){ return [p.lat, p.lng]; }) })[0];
+  var inv = {}; Object.keys(idxDe).forEach(function(k){ inv[idxDe[k]] = k; });
+  rAplicarRota(id, r.map(function(n){ return inv[n]; }), M, idxDe, t0, cfg, fim);
+  var nxt = r.length; pend.filter(function(c){ return !cteTemGeo(c); }).forEach(function(c){ c.routeOrder = nxt++; markCteDirty(c.chave); });
+  save(); rBusy(); renderDriverList(); rToast('Rota recalculada a partir da sua posição.');
+}
+function rPosicaoAtual() {
+  return new Promise(function(res){ if (!navigator.geolocation) return res(null);
+    navigator.geolocation.getCurrentPosition(function(p){ res({ lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy }); }, function(){ res(null); }, { enableHighAccuracy: true, timeout: 8000, maximumAge: 60000 }); });
+}
+// GPS do motorista enquanto o app está aberto (o escritório vê no mapa)
+var rGpsWatch = null, rGpsUltimo = null, rGpsTxt = '';
+function rotaIniciarGps() {
+  if (rGpsWatch != null || !navigator.geolocation || !currentUser || currentUser.role !== 'driver' || !rotaAppNovo()) return;
+  rGpsTxt = 'Ativando localização…';
+  rGpsWatch = navigator.geolocation.watchPosition(function(p) {
+    var agora = Date.now(), pos = { lat: p.coords.latitude, lng: p.coords.longitude };
+    rGpsTxt = 'Localização compartilhada com o escritório';
+    var st = document.getElementById('rota-gps-st'); if (st) st.textContent = rGpsTxt;
+    if (rGpsUltimo && agora - rGpsUltimo.t < 45000 && rHav(rGpsUltimo, pos) < 150) return;
+    rGpsUltimo = { t: agora, lat: pos.lat, lng: pos.lng };
+    if (!cloudReady || !currentUser) return;
+    var prox = rPendentesDo(currentUser.driverId)[0];
+    db.collection('cargotrack_posicoes').doc(String(currentUser.driverId)).set({ driverId: currentUser.driverId, name: currentUser.name || currentUser.user, lat: pos.lat, lng: pos.lng, acc: Math.round(p.coords.accuracy || 0), at: new Date().toISOString(), proxima: prox ? prox.chave : '' })
+      .catch(function(e){ console.warn('Não enviou a posição:', e); });
+  }, function(err) {
+    rGpsTxt = err && err.code === 1 ? 'Localização bloqueada: permita para o escritório acompanhar' : 'Sem sinal de GPS';
+    var st = document.getElementById('rota-gps-st'); if (st) st.textContent = rGpsTxt;
+  }, { enableHighAccuracy: true, maximumAge: 30000, timeout: 30000 });
+}
+function rotaPararGps() { if (rGpsWatch != null && navigator.geolocation) navigator.geolocation.clearWatch(rGpsWatch); rGpsWatch = null; rGpsUltimo = null; }
+
+// Modal de comprovante (nome de quem recebeu + assinatura) e de ocorrência
+function rotaCriarModais() {
+  if (document.getElementById('modal-rota-comp')) return;
+  var motivos = ROTA_MOTIVOS.map(function(m){ return '<option>' + m + '</option>'; }).join('');
+  var html = '<div class="modal-overlay" id="modal-rota-comp"><div class="modal" style="width:480px;"><div class="modal-head"><h3 id="rc-tit">Quem recebeu?</h3><button class="modal-close" onclick="closeModal(\'modal-rota-comp\')">×</button></div><div class="modal-body">'
+    + '<p id="rc-sub" style="font-size:13px;color:var(--text2);margin-bottom:10px;"></p>'
+    + '<div class="form-field" style="margin-bottom:10px;"><label>Nome de quem recebeu *</label><input type="text" id="rc-nome" autocomplete="off" style="font-size:16px;"></div>'
+    + '<div class="form-field" style="margin-bottom:10px;"><label>Documento (opcional)</label><input type="text" id="rc-doc" autocomplete="off" style="font-size:16px;"></div>'
+    + '<div class="alert-box" id="rc-alert"></div>'
+    + '<button class="btn-confirm" style="width:100%;margin-top:12px;min-height:50px;font-size:16px;" onclick="rotaSalvarComprovante()">✓ Confirmar entrega</button></div></div></div>'
+    + '<div class="modal-overlay" id="modal-rota-oc"><div class="modal" style="width:440px;"><div class="modal-head"><h3>Não foi possível entregar</h3><button class="modal-close" onclick="closeModal(\'modal-rota-oc\')">×</button></div><div class="modal-body">'
+    + '<p id="ro-sub" style="font-size:13px;color:var(--text2);margin-bottom:10px;"></p>'
+    + '<div class="form-field" style="margin-bottom:10px;"><label>Motivo</label><select id="ro-mot" style="font-size:16px;">' + motivos + '</select></div>'
+    + '<div class="form-field"><label>Observação</label><input type="text" id="ro-obs" autocomplete="off" style="font-size:16px;" placeholder="ex.: portão fechado, liguei e ninguém atendeu"></div>'
+    + '<button class="btn-blue" style="width:100%;margin-top:14px;min-height:48px;background:var(--accent);" onclick="rotaSalvarOcorrencia()">Registrar ocorrência</button></div></div></div>';
+  document.body.insertAdjacentHTML('beforeend', html);
+}
+var rotaSig = null, rotaCompChave = null, rotaOcChave = null;
+function rCriarAssinatura(cv) {
+  var ctx = cv.getContext('2d'), des = false, tem = false;
+  function pos(e) { var r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+  cv.addEventListener('pointerdown', function(e){ des = true; tem = true; try { cv.setPointerCapture(e.pointerId); } catch(_) {} var p = pos(e); ctx.beginPath(); ctx.moveTo(p[0], p[1]); });
+  cv.addEventListener('pointermove', function(e){ if (!des) return; var p = pos(e); ctx.lineTo(p[0], p[1]); ctx.stroke(); });
+  ['pointerup','pointercancel'].forEach(function(t){ cv.addEventListener(t, function(){ des = false; }); });
+  return {
+    fit: function(){ var r = cv.getBoundingClientRect(), k = Math.min(2, window.devicePixelRatio || 1); cv.width = r.width * k; cv.height = r.height * k; ctx.setTransform(k,0,0,k,0,0); ctx.lineWidth = 2.4; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#111'; tem = false; },
+    clear: function(){ ctx.save(); ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0,0,cv.width,cv.height); ctx.restore(); tem = false; },
+    tem: function(){ return tem; },
+    data: function(){ if (!tem) return ''; var o = document.createElement('canvas'); o.width = 600; o.height = Math.round(600 * cv.height / cv.width); var x = o.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0,0,o.width,o.height); x.drawImage(cv,0,0,o.width,o.height); return o.toDataURL('image/jpeg', .7); }
+  };
+}
+function rotaAbrirComprovante(chave) {
+  rotaCriarModais();
+  var c = rCte(chave); if (!c) return; rotaCompChave = chave;
+  document.getElementById('rc-sub').textContent = 'CT-e #' + c.numero + ' · ' + (c.destNome || c.destino || '');
+  document.getElementById('rc-nome').value = ''; document.getElementById('rc-doc').value = '';
+  var al = document.getElementById('rc-alert'); al.className = 'alert-box'; al.textContent = '';
+  document.getElementById('modal-rota-comp').classList.add('open');
+  setTimeout(function(){ var n = document.getElementById('rc-nome'); if (n) n.focus(); }, 100);
+}
+async function rotaSalvarComprovante() {
+  var nome = document.getElementById('rc-nome').value.trim(), al = document.getElementById('rc-alert');
+  if (!nome) { al.className = 'alert-box err'; al.textContent = 'Informe o nome de quem recebeu.'; return; }
+  var pos = await rPosicaoAtual();
+  var extra = { recebedor: nome, recebedorDoc: document.getElementById('rc-doc').value.trim(), assinatura: '', lat: pos ? pos.lat : null, lng: pos ? pos.lng : null };
+  closeModal('modal-rota-comp');
+  confirmDelivery(rotaCompChave, extra);
+}
+function rotaAbrirOcorrencia(chave) {
+  rotaCriarModais();
+  var c = rCte(chave); if (!c) return; rotaOcChave = chave;
+  document.getElementById('ro-sub').textContent = 'CT-e #' + c.numero + ' · ' + (c.destNome || c.destino || '');
+  document.getElementById('ro-obs').value = '';
+  document.getElementById('modal-rota-oc').classList.add('open');
+}
+async function rotaSalvarOcorrencia() {
+  var c = rCte(rotaOcChave); if (!c) return;
+  if (!cloudReady) { alert('Sem conexão agora. Tente de novo quando tiver sinal.'); return; }
+  var motivo = document.getElementById('ro-mot').value, obs = document.getElementById('ro-obs').value.trim();
+  closeModal('modal-rota-oc'); showDeliverySending(true);
+  var ch = c.chave, pos = await rPosicaoAtual(), now = new Date().toISOString();
+  c = rCte(ch); if (!c) { showDeliverySending(false); return; }
+  c.status = 'Tentativa de entrega'; c.statusUpdatedAt = now;
+  c.ocorrencia = { motivo: motivo, obs: obs, em: now, lat: pos ? pos.lat : null, lng: pos ? pos.lng : null };
+  var ev = { label: 'Tentativa de entrega: ' + motivo + (obs ? ' — ' + obs : ''), dhEvento: now, seq: 'auto' };
+  c.eventos = c.eventos || []; c.eventos.push(ev);
+  var pend = rPendentesDo(c.driverId).filter(function(x){ return x !== c; });
+  pend.forEach(function(x, i){ if (x.routeOrder !== i) { x.routeOrder = i; markCteDirty(x.chave); } });
+  c.routeOrder = pend.length; c.legSec = null;
+  persistLocal();
+  CTES_COL().doc(c.chave).set(sanitizeCteForCloud(c)).then(function(){
+    markEventoPending(c.chave, ev); flushPendingEventos(); save();
+    showDeliverySending(false); renderDriverList(); rToast('Ocorrência registrada. A entrega foi para o fim da rota.');
+  }).catch(function(e){ showDeliverySending(false); markCteDirty(c.chave); save(); renderDriverList(); alert('A ocorrência ficou salva neste celular e será enviada quando tiver sinal. (' + (e.message || e) + ')'); });
+}
+
+// Detalhe do CT-e (admin/cliente): mostra o comprovante completo
+function rotaDetalheComprovante(d) {
+  var old = document.getElementById('rota-comp-sec'); if (old) old.remove();
+  if (!d || (!d.recebedor && !d.ocorrencia && d.entregaLat == null)) return;
+  var sec = document.createElement('div'); sec.id = 'rota-comp-sec'; sec.style.marginTop = '10px';
+  var h = '<div class="section-sep">Comprovante de entrega</div><div class="rota-comp">';
+  if (d.recebedor) h += '<div><span class="rota-mut">Recebido por</span><br><b>' + rEsc(d.recebedor) + '</b>' + (d.recebedorDoc ? ' · ' + rEsc(d.recebedorDoc) : '') + '</div>';
+  if (d.entregueEm) h += '<div><span class="rota-mut">Data e hora</span><br>' + new Date(d.entregueEm).toLocaleString('pt-BR') + '</div>';
+  if (d.entregaLat != null) h += '<div><span class="rota-mut">Local do registro</span><br><a href="https://www.google.com/maps?q=' + d.entregaLat + ',' + d.entregaLng + '" target="_blank">Ver no mapa</a>' + (cteTemGeo(d) ? ' · ' + Math.round(rHav({ lat: d.entregaLat, lng: d.entregaLng }, { lat: d.geoLat, lng: d.geoLng })) + ' m do endereço' : '') + '</div>';
+  if (d.ocorrencia) h += '<div><span class="rota-mut">Ocorrência</span><br><b style="color:var(--accent)">' + rEsc(d.ocorrencia.motivo) + '</b>' + (d.ocorrencia.obs ? ' — ' + rEsc(d.ocorrencia.obs) : '') + '<br><span class="rota-mut">' + new Date(d.ocorrencia.em).toLocaleString('pt-BR') + '</span></div>';
+  h += '</div>' + (d.hasAssinatura ? '<div id="rota-ass-box" class="rota-mut" style="margin-top:8px;">Carregando assinatura…</div>' : '');
+  sec.innerHTML = h;
+  var grid = document.getElementById('modal-grid'); if (grid) grid.insertAdjacentElement('afterend', sec);
+  if (d.hasAssinatura && cloudReady) db.collection('cargotrack_assinaturas').doc(d.chave).get().then(function(doc){
+    var box = document.getElementById('rota-ass-box'); if (!box) return;
+    box.innerHTML = doc.exists && doc.data().img ? '<span class="rota-mut">Assinatura</span><br><img src="' + doc.data().img + '" alt="Assinatura" style="max-width:360px;width:100%;border:1px solid var(--border);border-radius:8px;background:#fff;">' : '';
+  }).catch(function(){});
+}
+
+// ─── Ganchos nas funções existentes ───
+(function() {
+  var _route = renderRouteOrder;
+  renderRouteOrder = function() { _route.apply(this, arguments); try { rotaPosRender(); } catch(e) { console.error(e); } };
+  var _drv = renderDriverList;
+  renderDriverList = function() { _drv.apply(this, arguments); try { rotaDecorarMotorista(); } catch(e) { console.error(e); } };
+  var _show = showDriverPage;
+  showDriverPage = function() { _show.apply(this, arguments); rotaIniciarGps(); };
+  var _out = doLogout;
+  doLogout = function() { rotaPararGps(); _out.apply(this, arguments); };
+  var _det = openDetail;
+  openDetail = function(chave) { _det.apply(this, arguments); try { rotaDetalheComprovante(rCte(chave)); } catch(e) { console.error(e); } };
+  var _dt = renderDriversTab;
+  renderDriversTab = function() { _dt.apply(this, arguments); setTimeout(function(){ try { rotaPosRender(); } catch(e) { console.error(e); } }, 60); };
+  var _tbl = renderDriversTable;
+  renderDriversTable = function() { _tbl.apply(this, arguments);
+    var drivers = store.users.filter(function(u){ return u.role === 'driver'; });
+    var rows = document.querySelectorAll('#drivers-tbody tr:not(.empty-row)');
+    drivers.forEach(function(d, i) { var tr = rows[i]; if (!tr) return; var td = tr.lastElementChild; if (!td || td.querySelector('.btn-app-novo')) return;
+      var b = document.createElement('button'); b.className = 'btn-sm btn-app-novo' + (d.appNovo ? ' on' : '');
+      b.title = 'Liga as funções novas no celular deste motorista: previsão, assinatura, ocorrência, avisar cliente e GPS';
+      b.textContent = d.appNovo ? 'App novo: ligado' : 'App novo: desligado';
+      b.onclick = function(){ rotaToggleAppNovo(d.driverId); };
+      td.insertBefore(b, td.firstChild); });
+  };
+  var _pop = populateDriverSelects;
+  populateDriverSelects = function() { _pop.apply(this, arguments);
+    var box = document.getElementById('rota-div-drivers'); if (!box) return;
+    var marcados = Array.prototype.map.call(box.querySelectorAll('input:checked'), function(i){ return i.value; });
+    box.innerHTML = store.users.filter(function(u){ return u.role === 'driver'; }).map(function(d){ return '<label class="rota-chk"><input type="checkbox" value="' + d.driverId + '"' + (marcados.indexOf(String(d.driverId)) > -1 ? ' checked' : '') + '> ' + rEsc(d.name) + '</label>'; }).join('') || '<span class="rota-mut">Cadastre motoristas primeiro.</span>';
+  };
+  var _addr = saveDeliveryAddress;
+  saveDeliveryAddress = function() {
+    var c = rCte(editingAddrChave);
+    var fone = (document.getElementById('addr-fone') || {}).value, obsF = (document.getElementById('addr-obsfixa') || {}).value;
+    _addr.apply(this, arguments);
+    if (!c) return;
+    if (fone != null) c.destFone = fone.trim();
+    if (obsF != null) c.obsFixa = obsF.trim();
+    if (!cteTemGeo(c)) { c.legSec = null; aplicarLivro(c); }
+    markCteDirty(c.chave); save();
+    salvarLivro(c, { obsFixa: c.obsFixa || '', fone: c.destFone || '' });
+  };
+  var _openAddr = openAddrEdit;
+  openAddrEdit = function(chave) { _openAddr.apply(this, arguments);
+    var c = rCte(chave); if (!c) return;
+    var body = document.querySelector('#modal-addr .modal-body'), ref = document.getElementById('addr-comp');
+    if (body && !document.getElementById('addr-fone')) {
+      var w = document.createElement('div');
+      w.innerHTML = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;"><div class="form-field"><label>Telefone do cliente (WhatsApp)</label><input type="tel" id="addr-fone" style="width:100%;padding:9px 12px;font-size:13px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--text);margin-top:4px;"></div>'
+        + '<div class="form-field"><label>Observação fixa do cliente</label><input type="text" id="addr-obsfixa" placeholder="ex.: entregar pela lateral" style="width:100%;padding:9px 12px;font-size:13px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--text);margin-top:4px;"></div></div>'
+        + '<p style="font-size:11px;color:var(--text2);margin:-6px 0 12px;">O telefone e a observação ficam salvos para as próximas entregas neste endereço.</p>';
+      var grid = ref ? ref.closest('div[style*="grid"]') : null;
+      if (grid) grid.insertAdjacentElement('afterend', w); else body.appendChild(w);
+    }
+    var e = enderecosLivro[addrKeyCte(c)] || {};
+    document.getElementById('addr-fone').value = c.destFone || e.fone || '';
+    document.getElementById('addr-obsfixa').value = c.obsFixa || e.obsFixa || '';
+  };
+  var q = new URLSearchParams(window.location.search);
+  if (q.get('rastreio')) rotaPaginaRastreio(q.get('rastreio'));
+})();
 
 </script>
 </body>
