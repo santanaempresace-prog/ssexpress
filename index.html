@@ -5170,9 +5170,25 @@ function exportarSoMotoristas() {
 // ═══════════════════════════════════════════════════════
 var ROTA_ASSIGNABLE = ['Manifestado','Coletado','Em trânsito','Saiu para entrega','No depot','Tentativa de entrega'];
 var ROTA_MOTIVOS = ['Cliente ausente','Endereço não localizado','Recusado pelo cliente','Estabelecimento fechado','Mercadoria avariada','Sem tempo hábil','Outro'];
+// Base padrão de saída: Sanca Galpões (Av. Portugal, 46 – Itaqui, Itapevi/SP)
+var ROTA_BASE_PADRAO = { endereco: 'Av. Portugal, 46 – Itaqui, Itapevi/SP (Sanca Galpões)', busca: 'Avenida Portugal, 46, Itaqui, Itapevi, SP', cep: '06696-060' };
 function rotaCfg() {
-  if (!store.rotaCfg) store.rotaCfg = { base:{ endereco:'', lat:null, lng:null }, saida:'08:00', svc:10, voltar:true };
+  if (!store.rotaCfg) store.rotaCfg = { base:{ endereco: ROTA_BASE_PADRAO.endereco, lat:null, lng:null }, saida:'08:00', svc:10, voltar:true };
+  if (!store.rotaCfg.base) store.rotaCfg.base = { endereco:'', lat:null, lng:null };
+  if (!store.rotaCfg.base.endereco) { store.rotaCfg.base.endereco = ROTA_BASE_PADRAO.endereco; store.rotaCfg.base.lat = null; store.rotaCfg.base.lng = null; }
   return store.rotaCfg;
+}
+// Localiza a base sem perguntar nada (usado na roteirização automática)
+async function rGarantirBase() {
+  var cfg = rotaCfg(); if (cfg.base.lat != null) return true;
+  var padrao = cfg.base.endereco === ROTA_BASE_PADRAO.endereco;
+  var tries = padrao
+    ? [{ q: ROTA_BASE_PADRAO.busca }, { street: '46 Avenida Portugal', city: 'Itapevi', state: 'SP', country: 'Brasil' }, { postalcode: ROTA_BASE_PADRAO.cep, country: 'Brasil' }]
+    : [{ q: cfg.base.endereco }];
+  for (var i = 0; i < tries.length; i++) {
+    try { var r = await rNominatim(tries[i]); if (r) { cfg.base.lat = +r.lat; cfg.base.lng = +r.lon; save(); return true; } } catch(e) {}
+  }
+  return false;
 }
 function rEsc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
 function rNorm(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\s+/g,' ').trim(); }
@@ -5290,7 +5306,8 @@ async function rLocalizar(lista) {
 async function rLocalizarBase() {
   var cfg = rotaCfg(), inp = document.getElementById('rota-base');
   var txt = inp ? inp.value.trim() : cfg.base.endereco;
-  if (!txt) { alert('Digite o endereço de saída (base).'); return false; }
+  if (!txt) { txt = ROTA_BASE_PADRAO.endereco; if (inp) inp.value = txt; }
+  if (txt === ROTA_BASE_PADRAO.endereco) { rBusy('Localizando a base…'); cfg.base = { endereco: txt, lat: null, lng: null }; var okB = await rGarantirBase(); rBusy(); rotaPosRender(); if (!okB) alert('Não consegui localizar a base agora. Tente de novo em instantes.'); return okB; }
   rBusy('Localizando a base…');
   try { var r = await rNominatim({ q: txt }); if (!r) { rBusy(); alert('Base não encontrada. Tente com rua, número e cidade.'); return false; }
     cfg.base = { endereco: txt, lat: +r.lat, lng: +r.lon }; save(); rBusy(); rotaPosRender(); return true;
@@ -5398,7 +5415,7 @@ function rAplicarRota(driverId, chavesOrdem, D, idxDe, t0min, cfg, fimIdx) {
 // Otimiza (e opcionalmente divide) as entregas pendentes de um ou mais motoristas
 async function rOtimizar(driverIds, extras, quiet) {
   var cfg = rotaCfg();
-  if (cfg.base.lat == null) { if (quiet) return false; if (!(await rLocalizarBase())) return false; }
+  if (cfg.base.lat == null) { if (quiet) { if (!(await rGarantirBase())) return false; } else if (!(await rLocalizarBase())) return false; }
   var lista = [];
   driverIds.forEach(function(id){ lista = lista.concat(rPendentesDo(id)); });
   (extras || []).forEach(function(c){ if (lista.indexOf(c) < 0) lista.push(c); });
@@ -5719,9 +5736,8 @@ var rAutoRodando = false;
 function rotaAuto(id, onde) {
   var d = rDriver(id);
   if (!d || !d.appNovo || rAutoRodando || !rPrecisaRotear(id)) return;
-  if (rotaCfg().base.lat == null) return;
   rAutoRodando = true;
-  var p = onde === 'motorista' ? rotaReotimizarAqui(true) : rOtimizar([id], null, true);
+  var p = rGarantirBase().then(function(ok){ if (!ok) return; return onde === 'motorista' ? rotaReotimizarAqui(true) : rOtimizar([id], null, true); });
   Promise.resolve(p).catch(function(e){ console.error('Roteirização automática falhou:', e); rMarcarSig(id); })
     .then(function(){ rAutoRodando = false; rBusy();
       if (onde === 'admin' && document.getElementById('route-driver-sel') && parseInt(document.getElementById('route-driver-sel').value) === id) renderRouteOrder(); });
