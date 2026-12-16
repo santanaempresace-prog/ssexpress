@@ -5396,18 +5396,18 @@ function rAplicarRota(driverId, chavesOrdem, D, idxDe, t0min, cfg, fimIdx) {
 }
 
 // Otimiza (e opcionalmente divide) as entregas pendentes de um ou mais motoristas
-async function rOtimizar(driverIds, extras) {
+async function rOtimizar(driverIds, extras, quiet) {
   var cfg = rotaCfg();
-  if (cfg.base.lat == null) { if (!(await rLocalizarBase())) return false; }
+  if (cfg.base.lat == null) { if (quiet) return false; if (!(await rLocalizarBase())) return false; }
   var lista = [];
   driverIds.forEach(function(id){ lista = lista.concat(rPendentesDo(id)); });
   (extras || []).forEach(function(c){ if (lista.indexOf(c) < 0) lista.push(c); });
-  if (!lista.length) { alert('Nenhuma entrega pendente para otimizar.'); return false; }
+  if (!lista.length) { if (!quiet) alert('Nenhuma entrega pendente para otimizar.'); return false; }
   var chavesLista = lista.map(function(c){ return c.chave; });
   var r = await rLocalizar(lista);
   lista = rReaplicarGeo(chavesLista);
   var comGeo = lista.filter(cteTemGeo), semGeo = lista.filter(function(c){ return !cteTemGeo(c); });
-  if (!comGeo.length) { rBusy(); alert('Nenhum endereço foi localizado. Corrija os endereços e tente de novo.'); return false; }
+  if (!comGeo.length) { rBusy(); if (!quiet) alert('Nenhum endereço foi localizado. Corrija os endereços e tente de novo.'); return false; }
   rBusy('Calculando distâncias pelas ruas…');
   var pts = [{ lat: cfg.base.lat, lng: cfg.base.lng }].concat(comGeo.map(function(c){ return { lat: c.geoLat, lng: c.geoLng }; }));
   var M = await rMatriz(pts), idxDe = {}, nos = [], jan = {}, prio = {};
@@ -5433,8 +5433,9 @@ async function rOtimizar(driverIds, extras) {
   semGeoCh.map(rCte).filter(function(c){ return c && !c.driverId; }).forEach(function(c){ var id = driverIds[0], d = rDriver(id);
     c.statusAntesAtribuir = c.status; c.driverId = id; c.driverName = d ? d.name : ''; c.dataSaida = c.dataSaida || dataSaida; c.status = 'Saiu para entrega';
     c.routeOrder = rPendentesDo(id).length; c.legSec = null; c.etaPlan = ''; markCteDirty(c.chave); });
+  driverIds.forEach(rMarcarSig);
   save(); rBusy();
-  rToast((M.fonte === 'ruas' ? 'Rota otimizada pelas ruas.' : 'Rota otimizada por distância aproximada (serviço de ruas fora do ar agora).')
+  rToast((quiet ? 'Rota atualizada automaticamente. ' : '') + (M.fonte === 'ruas' ? 'Rota otimizada pelas ruas.' : 'Rota otimizada por distância aproximada (serviço de ruas fora do ar agora).')
     + (r.conhecidos ? ' ' + r.conhecidos + ' endereço(s) já salvo(s).' : '')
     + (semGeo.length ? ' ' + semGeo.length + ' sem localização foram para o fim: marque no mapa.' : ''), 6000);
   return true;
@@ -5504,6 +5505,8 @@ function rotaPosRender() {
   rotaDecorarLista(driverId);
   rotaDesenharMapa(driverId);
   rotaRenderVivo();
+  // Motoristas no app novo: roteiriza sozinho quem tiver entregas novas
+  store.users.filter(function(u){ return u.role === 'driver' && u.appNovo; }).forEach(function(u){ setTimeout(function(){ rotaAuto(u.driverId, 'admin'); }, 300); });
 }
 function rotaDecorarLista(driverId) {
   if (!driverId) return;
@@ -5643,6 +5646,7 @@ function rotaAppNovo(u) { u = u || currentUser; if (!u) return false; var atual 
 function rotaToggleAppNovo(driverId) {
   var u = store.users.find(function(x){ return x.role === 'driver' && x.driverId === driverId; }); if (!u) return;
   u.appNovo = !u.appNovo; save(); renderDriversTable();
+  if (u.appNovo) setTimeout(function(){ rotaAuto(driverId, 'admin'); }, 200);
   rToast(u.name + (u.appNovo ? ' agora usa o app novo (previsão, assinatura, ocorrência, GPS).' : ' voltou para o app de sempre.'));
 }
 function rotaDecorarMotorista() {
@@ -5656,6 +5660,7 @@ function rotaDecorarMotorista() {
       + (pend.length > 1 ? '<button class="btn-route-all" onclick="rotaReotimizarAqui()">⚡ Reotimizar daqui</button>' : '')
       + '<span class="rota-gps" id="rota-gps-st">' + rGpsTxt + '</span>';
   }
+  if (rPrecisaRotear(id)) setTimeout(function(){ rotaAuto(id, 'motorista'); }, 400);
   pend.forEach(function(c) {
     var card = document.getElementById('card-' + c.chave); if (!card || card.querySelector('.rota-drv-extra')) return;
     var ex = document.createElement('div'); ex.className = 'rota-drv-extra';
@@ -5675,14 +5680,17 @@ function rotaDecorarMotorista() {
     }
   });
 }
-async function rotaReotimizarAqui() {
+async function rotaReotimizarAqui(auto) {
   var id = currentUser.driverId, cfg = rotaCfg();
+  if (auto === true) { await rLocalizar(rPendentesDo(id)); rBusy(); }
   var pend = rPendentesDo(id), comGeo = pend.filter(cteTemGeo);
-  if (comGeo.length < 2) { alert('Precisa de pelo menos 2 entregas com localização para reotimizar.'); return; }
-  if (!confirm('Recalcular a ordem das ' + comGeo.length + ' entregas que faltam, a partir de onde você está agora?')) return;
+  if (comGeo.length < 2) { if (auto === true) { rMarcarSig(id); save(); } else alert('Precisa de pelo menos 2 entregas com localização para reotimizar.'); return; }
+  if (auto !== true && !confirm('Recalcular a ordem das ' + comGeo.length + ' entregas que faltam, a partir de onde você está agora?')) return;
   rBusy('Pegando sua localização…');
   var pos = await rPosicaoAtual();
-  if (!pos) { rBusy(); alert('Não consegui pegar sua localização. Ative o GPS e permita a localização para o app.'); return; }
+  if (!pos && auto === true && cfg.base.lat != null) pos = { lat: cfg.base.lat, lng: cfg.base.lng };
+  if (!pos) { rBusy(); if (auto !== true) alert('Não consegui pegar sua localização. Ative o GPS e permita a localização para o app.'); return; }
+  pend = rPendentesDo(id); comGeo = pend.filter(cteTemGeo);
   rBusy('Calculando a melhor ordem…');
   var pts = [pos].concat(comGeo.map(function(c){ return { lat: c.geoLat, lng: c.geoLng }; }));
   var fim = null; if (cfg.voltar && cfg.base.lat != null) { pts.push({ lat: cfg.base.lat, lng: cfg.base.lng }); fim = pts.length - 1; }
@@ -5692,7 +5700,31 @@ async function rotaReotimizarAqui() {
   var inv = {}; Object.keys(idxDe).forEach(function(k){ inv[idxDe[k]] = k; });
   rAplicarRota(id, r.map(function(n){ return inv[n]; }), M, idxDe, t0, cfg, fim);
   var nxt = r.length; pend.filter(function(c){ return !cteTemGeo(c); }).forEach(function(c){ c.routeOrder = nxt++; markCteDirty(c.chave); });
-  save(); rBusy(); renderDriverList(); rToast('Rota recalculada a partir da sua posição.');
+  rMarcarSig(id);
+  save(); rBusy(); renderDriverList(); rToast(auto === true ? 'Rota atualizada automaticamente com as entregas novas.' : 'Rota recalculada a partir da sua posição.');
+}
+
+// ─── Roteirização automática (motoristas com "App novo") ───
+// Sempre que entra uma entrega nova (ou muda um endereço) para o motorista, a rota é
+// refeita sozinha — no escritório ou no próprio celular dele, onde abrir primeiro.
+// Entregas concluídas não disparam nada (a ordem do que falta continua a mesma).
+function rSigItens(id) { return rPendentesDo(id).map(function(c){ return c.chave + '@' + addrKeyCte(c); }); }
+function rMarcarSig(id) { store.rotaResumo = store.rotaResumo || {}; store.rotaResumo[id] = Object.assign({}, store.rotaResumo[id] || {}, { sig: rSigItens(id).join('|') }); }
+function rPrecisaRotear(id) {
+  var itens = rSigItens(id); if (!itens.length) return false;
+  var rr = (store.rotaResumo || {})[id], ant = rr && rr.sig ? rr.sig.split('|') : [];
+  return itens.some(function(x){ return ant.indexOf(x) < 0; });
+}
+var rAutoRodando = false;
+function rotaAuto(id, onde) {
+  var d = rDriver(id);
+  if (!d || !d.appNovo || rAutoRodando || !rPrecisaRotear(id)) return;
+  if (rotaCfg().base.lat == null) return;
+  rAutoRodando = true;
+  var p = onde === 'motorista' ? rotaReotimizarAqui(true) : rOtimizar([id], null, true);
+  Promise.resolve(p).catch(function(e){ console.error('Roteirização automática falhou:', e); rMarcarSig(id); })
+    .then(function(){ rAutoRodando = false; rBusy();
+      if (onde === 'admin' && document.getElementById('route-driver-sel') && parseInt(document.getElementById('route-driver-sel').value) === id) renderRouteOrder(); });
 }
 function rPosicaoAtual() {
   return new Promise(function(res){ if (!navigator.geolocation) return res(null);
@@ -5840,6 +5872,8 @@ function rotaDetalheComprovante(d) {
       b.onclick = function(){ rotaToggleAppNovo(d.driverId); };
       td.insertBefore(b, td.firstChild); });
   };
+  var _assign = assignCtes;
+  assignCtes = function() { var id = parseInt((document.getElementById('assign-driver-sel') || {}).value || '0'); _assign.apply(this, arguments); if (id) setTimeout(function(){ rotaAuto(id, 'admin'); }, 200); };
   var _pop = populateDriverSelects;
   populateDriverSelects = function() { _pop.apply(this, arguments);
     var box = document.getElementById('rota-div-drivers'); if (!box) return;
