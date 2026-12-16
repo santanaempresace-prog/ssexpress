@@ -5205,7 +5205,9 @@ function rToast(msg, ms) {
   t.textContent = msg; t.style.display = 'block';
   clearTimeout(rToast._t); rToast._t = setTimeout(function(){ t.style.display = 'none'; }, ms || 3500);
 }
+var rBusySilencioso = false; // roteirização automática roda sem cobrir a tela
 function rBusy(msg) {
+  if (rBusySilencioso && msg) return;
   var b = document.getElementById('rota-busy');
   if (!b) { b = document.createElement('div'); b.id = 'rota-busy'; b.innerHTML = '<div><div class="rota-spin"></div><p></p></div>'; document.body.appendChild(b); }
   if (msg) { b.querySelector('p').textContent = msg; b.style.display = 'flex'; } else b.style.display = 'none';
@@ -5726,20 +5728,35 @@ async function rotaReotimizarAqui(auto) {
 // refeita sozinha — no escritório ou no próprio celular dele, onde abrir primeiro.
 // Entregas concluídas não disparam nada (a ordem do que falta continua a mesma).
 function rSigItens(id) { return rPendentesDo(id).map(function(c){ return c.chave + '@' + addrKeyCte(c); }); }
-function rMarcarSig(id) { store.rotaResumo = store.rotaResumo || {}; store.rotaResumo[id] = Object.assign({}, store.rotaResumo[id] || {}, { sig: rSigItens(id).join('|') }); }
+function rMarcarSig(id) { store.rotaResumo = store.rotaResumo || {}; store.rotaResumo[id] = Object.assign({}, store.rotaResumo[id] || {}, { sig: rSigItens(id).join('\n') }); }
+// Cada aparelho guarda o que já tentou roteirizar: assim, mesmo que a rota não
+// possa ser montada (endereço não achado, sem internet...), ela não fica tentando em loop.
+var ROTA_AUTO_MAX = 60;
+var rAutoTentado = {};
+try { rAutoTentado = JSON.parse(localStorage.getItem('rota_auto_tentado') || '{}'); } catch(e) {}
 function rPrecisaRotear(id) {
   var itens = rSigItens(id); if (!itens.length) return false;
-  var rr = (store.rotaResumo || {})[id], ant = rr && rr.sig ? rr.sig.split('|') : [];
+  var rr = (store.rotaResumo || {})[id], ant = (rr && rr.sig ? rr.sig.split('\n') : []).concat(rAutoTentado[id] ? rAutoTentado[id].split('\n') : []);
   return itens.some(function(x){ return ant.indexOf(x) < 0; });
+}
+function rMarcarTentado(id, itens) {
+  rAutoTentado[id] = itens.join('\n');
+  try { localStorage.setItem('rota_auto_tentado', JSON.stringify(rAutoTentado)); } catch(e) {}
 }
 var rAutoRodando = false;
 function rotaAuto(id, onde) {
   var d = rDriver(id);
   if (!d || !d.appNovo || rAutoRodando || !rPrecisaRotear(id)) return;
-  rAutoRodando = true;
+  var itens = rSigItens(id);
+  rMarcarTentado(id, itens);
+  if (itens.length > ROTA_AUTO_MAX) {
+    if (onde === 'admin') rToast(d.name + ' tem ' + itens.length + ' entregas em aberto. A rota automática só roda com até ' + ROTA_AUTO_MAX + ': confira se há CT-es antigos parados com ele.', 8000);
+    return;
+  }
+  rAutoRodando = true; rBusySilencioso = true;
   var p = rGarantirBase().then(function(ok){ if (!ok) return; return onde === 'motorista' ? rotaReotimizarAqui(true) : rOtimizar([id], null, true); });
-  Promise.resolve(p).catch(function(e){ console.error('Roteirização automática falhou:', e); rMarcarSig(id); })
-    .then(function(){ rAutoRodando = false; rBusy();
+  Promise.resolve(p).catch(function(e){ console.error('Roteirização automática falhou:', e); })
+    .then(function(){ rAutoRodando = false; rBusySilencioso = false; rBusy();
       if (onde === 'admin' && document.getElementById('route-driver-sel') && parseInt(document.getElementById('route-driver-sel').value) === id) renderRouteOrder(); });
 }
 function rPosicaoAtual() {
