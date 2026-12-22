@@ -4450,13 +4450,13 @@ function confirmDelivery(chave, extra) {
     });
 }
 
-function showDeliverySending(on) {
+function showDeliverySending(on, msg) {
   var el = document.getElementById('delivery-sending-overlay');
   if (on && !el) {
     el = document.createElement('div');
     el.id = 'delivery-sending-overlay';
     el.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:99999;display:flex;align-items:center;justify-content:center;color:#fff;font:600 16px sans-serif;text-align:center;padding:24px;';
-    el.innerHTML = '<div><div class="spinner" style="width:34px;height:34px;border:3px solid #3a3835;border-top-color:#c0392b;border-radius:50%;margin:0 auto 14px;animation:spin .8s linear infinite;"></div>Enviando entrega e fotos pro sistema...<br><span style="font-weight:400;font-size:13px;opacity:.8">Não feche o app</span></div>';
+    el.innerHTML = '<div><div class="spinner" style="width:34px;height:34px;border:3px solid #3a3835;border-top-color:#c0392b;border-radius:50%;margin:0 auto 14px;animation:spin .8s linear infinite;"></div>' + (msg || 'Enviando entrega e fotos pro sistema...') + '<br><span style="font-weight:400;font-size:13px;opacity:.8">Não feche o app</span></div>';
     document.body.appendChild(el);
   } else if (!on && el) el.remove();
 }
@@ -5169,7 +5169,7 @@ function exportarSoMotoristas() {
 //  comprovante completo, acompanhamento ao vivo e aviso ao cliente)
 // ═══════════════════════════════════════════════════════
 var ROTA_ASSIGNABLE = ['Manifestado','Coletado','Em trânsito','Saiu para entrega','No depot','Tentativa de entrega'];
-var ROTA_MOTIVOS = ['Cliente ausente','Endereço não localizado','Recusado pelo cliente','Estabelecimento fechado','Mercadoria avariada','Sem tempo hábil','Outro'];
+var ROTA_MOTIVOS = ['Loja fechada','Cliente não quis receber','Cliente ausente','Endereço não localizado','Mercadoria avariada','Sem tempo hábil','Outro'];
 // Base padrão de saída: Sanca Galpões (Av. Portugal, 46 – Itaqui, Itapevi/SP)
 var ROTA_BASE_PADRAO = { endereco: 'Av. Portugal, 46 – Itaqui, Itapevi/SP (Sanca Galpões)', busca: 'Avenida Portugal, 46, Itaqui, Itapevi, SP', cep: '06696-060' };
 function rotaCfg() {
@@ -5668,6 +5668,24 @@ function rotaToggleAppNovo(driverId) {
   if (u.appNovo) setTimeout(function(){ rotaAuto(driverId, 'admin'); }, 200);
   rToast(u.name + (u.appNovo ? ' agora usa o app novo (previsão, assinatura, ocorrência, GPS).' : ' voltou para o app de sempre.'));
 }
+// Botão "Não entregue": vale para TODOS os motoristas, com ou sem "App novo"
+function insucessoDecorarMotorista() {
+  if (!currentUser || currentUser.role !== 'driver') return;
+  store.ctes.forEach(function(c) {
+    if (c.driverId !== currentUser.driverId || rFeito(c) || c.status === 'Cancelado') return;
+    var card = document.getElementById('card-' + c.chave), acts = card && card.querySelector('.cte-card-actions');
+    if (!acts || acts.querySelector('.btn-rota-oc')) return;
+    var bt = document.createElement('div'); bt.className = 'rota-btns';
+    bt.innerHTML = '<button class="btn-rota-oc" style="grid-column:1/-1;">✕ Não entregue</button>';
+    bt.firstChild.onclick = function(){ rotaAbrirOcorrencia(c.chave); };
+    acts.appendChild(bt);
+    if (c.ocorrencia && !card.querySelector('.rota-drv-extra')) {
+      var ex = document.createElement('div'); ex.className = 'rota-drv-extra';
+      ex.innerHTML = '<span class="rota-tag bad">Tentativa: ' + rEsc(c.ocorrencia.motivo) + '</span>';
+      var dest = card.querySelector('.cte-card-dest'); if (dest) dest.insertAdjacentElement('afterend', ex);
+    }
+  });
+}
 function rotaDecorarMotorista() {
   if (!currentUser || currentUser.role !== 'driver' || !rotaAppNovo()) { var velho = document.getElementById('rota-drv-info'); if (velho) velho.remove(); return; }
   var id = currentUser.driverId, etas = rEtas(id), pend = rPendentesDo(id);
@@ -5692,7 +5710,7 @@ function rotaDecorarMotorista() {
     var acts = card.querySelector('.cte-card-actions');
     if (acts && !acts.querySelector('.rota-btns')) {
       var bt = document.createElement('div'); bt.className = 'rota-btns';
-      bt.innerHTML = '<button class="btn-rota-wa">💬 Avisar cliente</button><button class="btn-rota-oc">Não entregue</button>';
+      bt.innerHTML = '<button class="btn-rota-wa">💬 Avisar cliente</button><button class="btn-rota-oc">✕ Não entregue</button>';
       bt.querySelector('.btn-rota-wa').onclick = function(){ rotaAvisarCliente(c.chave); };
       bt.querySelector('.btn-rota-oc').onclick = function(){ rotaAbrirOcorrencia(c.chave); };
       acts.appendChild(bt);
@@ -5797,8 +5815,9 @@ function rotaCriarModais() {
     + '<button class="btn-confirm" style="width:100%;margin-top:12px;min-height:50px;font-size:16px;" onclick="rotaSalvarComprovante()">✓ Confirmar entrega</button></div></div></div>'
     + '<div class="modal-overlay" id="modal-rota-oc"><div class="modal" style="width:440px;"><div class="modal-head"><h3>Não foi possível entregar</h3><button class="modal-close" onclick="closeModal(\'modal-rota-oc\')">×</button></div><div class="modal-body">'
     + '<p id="ro-sub" style="font-size:13px;color:var(--text2);margin-bottom:10px;"></p>'
-    + '<div class="form-field" style="margin-bottom:10px;"><label>Motivo</label><select id="ro-mot" style="font-size:16px;">' + motivos + '</select></div>'
+    + '<div class="form-field" style="margin-bottom:10px;"><label>Motivo</label><select id="ro-mot" style="font-size:16px;"><option value="">Selecione o motivo…</option>' + motivos + '</select></div>'
     + '<div class="form-field"><label>Observação</label><input type="text" id="ro-obs" autocomplete="off" style="font-size:16px;" placeholder="ex.: portão fechado, liguei e ninguém atendeu"></div>'
+    + '<div class="alert-box" id="ro-alert"></div>'
     + '<button class="btn-blue" style="width:100%;margin-top:14px;min-height:48px;background:var(--accent);" onclick="rotaSalvarOcorrencia()">Registrar ocorrência</button></div></div></div>';
   document.body.insertAdjacentHTML('beforeend', html);
 }
@@ -5837,15 +5856,20 @@ function rotaAbrirOcorrencia(chave) {
   rotaCriarModais();
   var c = rCte(chave); if (!c) return; rotaOcChave = chave;
   document.getElementById('ro-sub').textContent = 'CT-e #' + c.numero + ' · ' + (c.destNome || c.destino || '');
-  document.getElementById('ro-obs').value = '';
+  document.getElementById('ro-obs').value = ''; document.getElementById('ro-mot').value = '';
+  var al = document.getElementById('ro-alert'); al.className = 'alert-box'; al.textContent = '';
   document.getElementById('modal-rota-oc').classList.add('open');
 }
 async function rotaSalvarOcorrencia() {
   var c = rCte(rotaOcChave); if (!c) return;
   if (!cloudReady) { alert('Sem conexão agora. Tente de novo quando tiver sinal.'); return; }
   var motivo = document.getElementById('ro-mot').value, obs = document.getElementById('ro-obs').value.trim();
-  closeModal('modal-rota-oc'); showDeliverySending(true);
-  var ch = c.chave, pos = await rPosicaoAtual(), now = new Date().toISOString();
+  var al = document.getElementById('ro-alert');
+  if (!motivo) { al.className = 'alert-box err'; al.textContent = 'Selecione o motivo.'; return; }
+  if (motivo === 'Outro' && !obs) { al.className = 'alert-box err'; al.textContent = 'Escreva na observação o que aconteceu.'; return; }
+  closeModal('modal-rota-oc'); showDeliverySending(true, 'Enviando ocorrência pro sistema...');
+  // A localização só é pedida a quem usa o "App novo"
+  var ch = c.chave, pos = rotaAppNovo() ? await rPosicaoAtual() : null, now = new Date().toISOString();
   c = rCte(ch); if (!c) { showDeliverySending(false); return; }
   c.status = 'Tentativa de entrega'; c.statusUpdatedAt = now;
   c.ocorrencia = { motivo: motivo, obs: obs, em: now, lat: pos ? pos.lat : null, lng: pos ? pos.lng : null };
@@ -5855,10 +5879,11 @@ async function rotaSalvarOcorrencia() {
   pend.forEach(function(x, i){ if (x.routeOrder !== i) { x.routeOrder = i; markCteDirty(x.chave); } });
   c.routeOrder = pend.length; c.legSec = null;
   persistLocal();
-  CTES_COL().doc(c.chave).set(sanitizeCteForCloud(c)).then(function(){
+  // Com sinal fraco o servidor pode não responder: depois de 25s libera a tela
+  Promise.race([CTES_COL().doc(c.chave).set(sanitizeCteForCloud(c)), new Promise(function(_, rej){ setTimeout(function(){ rej(new Error('sinal fraco')); }, 25000); })]).then(function(){
     markEventoPending(c.chave, ev); flushPendingEventos(); save();
     showDeliverySending(false); renderDriverList(); rToast('Ocorrência registrada. A entrega foi para o fim da rota.');
-  }).catch(function(e){ showDeliverySending(false); markCteDirty(c.chave); save(); renderDriverList(); alert('A ocorrência ficou salva neste celular e será enviada quando tiver sinal. (' + (e.message || e) + ')'); });
+  }).catch(function(e){ showDeliverySending(false); markEventoPending(c.chave, ev); markCteDirty(c.chave); save(); renderDriverList(); alert('A ocorrência ficou salva neste celular e será enviada quando tiver sinal. (' + (e.message || e) + ')'); });
 }
 
 // Detalhe do CT-e (admin/cliente): mostra o comprovante completo
@@ -5885,7 +5910,7 @@ function rotaDetalheComprovante(d) {
   var _route = renderRouteOrder;
   renderRouteOrder = function() { _route.apply(this, arguments); try { rotaPosRender(); } catch(e) { console.error(e); } };
   var _drv = renderDriverList;
-  renderDriverList = function() { _drv.apply(this, arguments); try { rotaDecorarMotorista(); } catch(e) { console.error(e); } };
+  renderDriverList = function() { _drv.apply(this, arguments); try { rotaDecorarMotorista(); } catch(e) { console.error(e); } try { insucessoDecorarMotorista(); } catch(e) { console.error(e); } };
   var _show = showDriverPage;
   showDriverPage = function() { _show.apply(this, arguments); rotaIniciarGps(); };
   var _out = doLogout;
